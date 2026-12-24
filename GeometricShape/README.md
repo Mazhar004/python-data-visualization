@@ -35,10 +35,11 @@ Draws shapes on a matplotlib coordinate plane with configurable dimensions and p
 
 ## How to Run
 
-1. Install dependencies:
+1. From the repository root, activate your Python environment and install the pinned dependencies.
 
    ```bash
-   pip install numpy matplotlib
+   python -m pip install --require-hashes -r requirements.txt
+   cd GeometricShape
    ```
 
 2. Open either notebook:

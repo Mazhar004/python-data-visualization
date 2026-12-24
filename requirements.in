@@ -1,0 +1,14 @@
+-r Streamlit/requirements.in
+
+# Notebook analysis and visualization
+numpy
+matplotlib
+wordcloud
+beautifulsoup4
+pypdf
+
+# Notebook environment
+jupyter
+notebook
+ipykernel
+nbformat

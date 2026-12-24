@@ -1,6 +1,6 @@
 # COVID-19 Data Analysis
 
-This section contains data analysis and visualization of global COVID-19 statistics, including confirmed cases, recoveries, and deaths across 185 countries. The analysis is implemented using two distinct approaches -- Matplotlib for static charts and Plotly for interactive visualizations -- each offering its own strengths for exploring pandemic data.
+This section contains data analysis and visualization of global COVID-19 statistics, using two historical snapshots. In Jupyter, rerun the Plotly cells to explore the charts with zoom and hover controls.
 
 ---
 
@@ -50,7 +50,7 @@ Uses Plotly to generate interactive, browser-based visualizations with hover too
 |--------|-------------|
 | [Humanitarian Data Exchange](https://data.humdata.org/dataset/novel-coronavirus-2019-ncov-cases) | COVID-19 confirmed, recovered, and death case data by country |
 
-The dataset covers 185 countries. A full list of included countries is available in the [Plotly README](Plotly/README.md).
+Both sets of notebooks read local data by default. The Matplotlib snapshot contains 192 countries and regions from 22 January 2020 through 10 April 2021. The Plotly snapshot covers 201 countries and regions through 9 March 2023. Its recovery series stops reporting after 4 August 2021. The two snapshots have different end dates, so their totals differ.
 
 ### Data Files
 
@@ -58,7 +58,7 @@ The dataset covers 185 countries. A full list of included countries is available
 - `Confirmed.csv` -- Confirmed cases by country and date
 - `Death.csv` -- Death cases by country and date
 - `Recovered.csv` -- Recovery cases by country and date
-- `Stat_updated.csv` -- Aggregated country-level statistics
+- `Stat_updated.csv` -- Historical aggregate file. The current notebooks calculate these statistics from the three series in memory.
 
 **Plotly (`Plotly/data/`):**
 - `full_stats.csv` -- Combined dataset with all metrics
@@ -79,7 +79,6 @@ CoronaAffectedCountry/
 │   ├── Bar Chart.ipynb
 │   ├── Graph Chart.ipynb
 │   ├── data/
-│   ├── images/
 │   └── utils/
 └── README.md
 ```

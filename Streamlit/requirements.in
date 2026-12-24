@@ -1,0 +1,6 @@
+# Shared by all dashboards, including the optional bank data refresh.
+streamlit
+pandas
+plotly
+requests
+lxml

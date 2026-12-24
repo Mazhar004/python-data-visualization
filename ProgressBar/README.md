@@ -26,13 +26,13 @@ A simple terminal progress bar implementation in Python that displays a loading 
 python progress_bar.py
 ```
 
-When prompted, enter the value and maximum separated by a space:
+From the ProgressBar directory, enter two whole numbers separated by a space. The maximum must be positive and the value must be between zero and the maximum.
 
 ```
 Input value & maximum = 40 200
 ```
 
-This will display a progress bar filling up to 20% (40 out of 200).
+The example fills the bar to 20% (40 out of 200). Each step takes 0.3 seconds.
 
 ### As a Jupyter notebook
 
@@ -40,7 +40,7 @@ This will display a progress bar filling up to 20% (40 out of 200).
 jupyter notebook "Progress Bar Printing.ipynb"
 ```
 
-Run all cells and enter the value and maximum when prompted.
+Run the example cell, then enter your own values in the final cell. The notebook imports the same function as the CLI.
 
 ## Project Structure
 

@@ -1,94 +1,39 @@
-# Bangladesh Bank Deposit Rate Analysis
+# Bangladesh deposit rates
 
-An interactive dashboard for visualizing and comparing interest rates on deposit schemes offered by scheduled banks in Bangladesh. Built with Streamlit and Plotly, it transforms publicly available data from Bangladesh Bank into clear, comparative line charts spanning 2013 to 2023.
+Compare historical annual deposit rates at **60 banks** from **January 2013 through June 2023**. The [bundled CSV](data/Processed_11%20Aug%202023.csv) comes from [Bangladesh Bank's monthly reports](https://www.bb.org.bd/en/index.php/financialactivity/interestdeposit). The filename records when the snapshot was prepared. The last report is for June.
 
-**[Live Demo](https://bdbankanalysis.streamlit.app/)**
+[Hosted demo](https://bdbankanalysis.streamlit.app/) · [All dashboards](../README.md)
 
----
+## Run locally
 
-## Features
-
-- **Bank Wise Comparison** -- Select multiple banks and a deposit scheme to compare their interest rates side by side over time.
-- **Deposit Wise Comparison** -- Pick a single bank and overlay multiple deposit tenures or amount tiers to see how its rates differ across schemes.
-- **Three Deposit Categories** -- Supports Savings Deposit, Special Notice Deposit (SND) with five amount tiers, and Fixed Deposit with five tenure brackets.
-- **60+ Banks Covered** -- Includes state-owned, private commercial, foreign, and specialized development banks.
-- **Interactive Charts** -- Hover for exact rates, zoom into date ranges, and toggle traces on or off via the legend.
-- **Automated Data Scraping** -- A standalone scraper pulls the latest data directly from the Bangladesh Bank website and processes it into analysis-ready CSV files.
-
-## Screenshots
-
-### Bank Wise Comparison
-
-![Bank Wise Comparison](images/bank_wise.png)
-
-### Deposit Wise Comparison
-
-![Deposit Wise Comparison](images/deposit_wise.png)
-
-## Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Frontend / App Framework | Streamlit |
-| Charting | Plotly |
-| Data Processing | pandas |
-| Data Scraping | requests, lxml, pandas.read_html |
-| Language | Python 3.8+ |
-
-## How to Run Locally
-
-1. **Clone the repository**
-
-   ```bash
-   git clone https://github.com/Mazhar004/python-data-visualization.git
-   cd python-data-visualization/Streamlit/BangladeshBankDeposit
-   ```
-
-2. **Create a virtual environment (recommended)**
-
-   ```bash
-   python -m venv venv
-   source venv/bin/activate   # On Windows: venv\Scripts\activate
-   ```
-
-3. **Install dependencies**
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Launch the app**
-
-   ```bash
-   streamlit run app.py
-   ```
-
-   The dashboard will open in your browser at `http://localhost:8501`.
-
-### Refreshing the Data
-
-To pull the latest deposit rates from Bangladesh Bank and regenerate the CSV files, run:
+From the repository root, activate your [Python environment](../../README.md) and run the following commands.
 
 ```bash
-python data_scrap.py
+python -m pip install --require-hashes -r Streamlit/BangladeshBankDeposit/requirements.txt
+python -m streamlit run Streamlit/BangladeshBankDeposit/app.py --server.address=127.0.0.1 --server.port=8503
 ```
 
-This scrapes all available monthly data from 2013 onward and writes both raw and processed CSV files into the `data/` directory.
+Open [the local dashboard](http://127.0.0.1:8503/). The app reads the snapshot locally. Its requirements file references the [shared dashboard dependencies](../requirements.txt), so keep the directory structure intact.
 
-## Project Structure
+## Compare rates
 
+1. Start with **Banks** to compare Agrani, BRAC and Sonali for fixed deposits of three to under six months. Add or remove banks to update all four metrics and the chart.
+2. Switch to **Terms at one bank** to compare durations for a single bank. **Special notice deposit (SND)** offers five amount bands in Bangladeshi taka. **Savings deposit** has one rate per bank and month.
+3. Move either end of **Reporting months** to narrow the inclusive period. Hover over a month for exact percentages. Use the legend to hide or show lines.
+4. Open **View reported rates** or choose **Download filtered rates (CSV)**. The table, metrics and export include every reported rate matching the filters, including lines hidden with the legend.
+
+Each observation represents one bank, month and term or amount. Published ranges are represented by their midpoints. The median gives each observation equal weight. Missing observations leave gaps and contribute nothing to the summary or download. The dashboard keeps the bank codes distinct and excludes category headings. The CSV includes both codes and display names, including [Midland Bank (MDBL)](https://www.bb.org.bd/pub/monthly/ibfs/ibfs_dec2023.pdf#page=9) and Mercantile Bank (MERCANTILE).
+
+The source snapshot contains unusual values, including a 92.5% observation for MUTUAL TRUST in October 2014. Check outliers against the source before interpreting them. These historical figures do not describe current offers.
+
+## Optional data refresh
+
+Run the scraper separately if you need a newer dataset.
+
+```bash
+python Streamlit/BangladeshBankDeposit/data_scrap.py
 ```
-BangladeshBankDeposit/
-├── app.py              # Streamlit application entry point
-├── fig_generate.py     # Plotly chart generation
-├── map_keys.py         # Bank abbreviation mappings, deposit types, and tenure definitions
-├── data_scrap.py       # Web scraper for Bangladesh Bank deposit rate data
-├── requirements.txt    # Python dependencies
-├── data/               # Processed CSV data files
-├── images/             # Screenshot assets for documentation
-└── notebook/           # Jupyter notebook for exploratory analysis
-```
 
-## Data Source
+The script requests each month from January 2013 through the current month. It checks the report headers, month and values and writes dated original and processed CSV files in this project's `data/` folder. Network failures, a changed table format or a browser challenge can interrupt the refresh. Inspect errors before retrying. Review the output before changing `DATA_PATH` in [app.py](app.py) and restarting the dashboard. A refresh leaves the bundled snapshot selected.
 
-All deposit rate data is sourced from the [Bangladesh Bank](https://www.bb.org.bd/en/index.php/financialactivity/interestdeposit) public portal.
+The [exploratory notebook](notebook/bb_bank_deposit_rate.ipynb) shows the underlying two-level CSV headers.

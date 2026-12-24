@@ -27,10 +27,11 @@ A collection of mathematical visualizations built with matplotlib, demonstrating
 
 ## How to Run
 
-1. Install dependencies:
+1. From the repository root, activate your Python environment and install the pinned dependencies.
 
    ```bash
-   pip install numpy matplotlib
+   python -m pip install --require-hashes -r requirements.txt
+   cd Matplot2D3D
    ```
 
 2. Open any of the notebooks:

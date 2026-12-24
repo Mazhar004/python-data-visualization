@@ -4,7 +4,7 @@ A data pipeline that extracts scholarship data from a publicly available SSC 202
 
 ## Features
 
-- **PDF extraction** -- reads raw text from a multi-page scholarship results PDF using PyPDF2
+- **PDF extraction** -- reads raw text from a multi-page scholarship results PDF using pypdf
 - **Data cleaning** -- parses unstructured text with regex, handles inconsistent row lengths, drops malformed records, and normalizes formatting
 - **Structured output** -- builds a clean pandas DataFrame with columns for merit position, roll number, name, school, group (major), and gender
 - **Interactive visualizations** using Plotly:
@@ -29,17 +29,18 @@ A data pipeline that extracts scholarship data from a publicly available SSC 202
 ## Tech Stack
 
 - **Python 3**
-- **PyPDF2** -- PDF text extraction
+- **pypdf** -- PDF text extraction
 - **pandas** -- data cleaning, transformation, and aggregation
 - **re** (standard library) -- regex-based text parsing
 - **Plotly Express** -- interactive bar chart visualizations
 
 ## How to Run
 
-1. Install dependencies:
+1. From the repository root, activate your Python environment and install the pinned dependencies.
 
    ```bash
-   pip install PyPDF2 pandas plotly
+   python -m pip install --require-hashes -r requirements.txt
+   cd SSCScholarship
    ```
 
 2. Open the notebook:
@@ -48,7 +49,7 @@ A data pipeline that extracts scholarship data from a publicly available SSC 202
    jupyter notebook "SSC Scholarship PDF Process and Visualize.ipynb"
    ```
 
-3. Run all cells. The notebook reads the PDF from `data/ssc-briti-din.pdf`, processes it, and generates the visualizations inline.
+3. Run all cells. The notebook reads the PDF from `data/ssc-briti-din.pdf`, processes it, and generates the visualizations inline. The preview omits names and roll numbers. Keep the raw DataFrame local when sharing results.
 
 ## Project Structure
 
@@ -65,4 +66,4 @@ SSCScholarship/
 
 ## Data Source
 
-Scholarship data is publicly available from the [Dinajpur Education Board](http://www.dinajpureducationboard.gov.bd/).
+Scholarship data is publicly available from the [Dinajpur Education Board](https://www.dinajpureducationboard.gov.bd/).

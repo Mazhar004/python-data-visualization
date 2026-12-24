@@ -1,18 +1,18 @@
 # COVID-19 Global Data Visualization
 
-Interactive visualizations of worldwide COVID-19 statistics -- confirmed cases, recoveries, and deaths -- built with Plotly and Pandas. The project provides multiple chart types to explore and compare pandemic data across 185+ countries.
+Interactive visualizations of worldwide COVID-19 statistics -- confirmed cases, recoveries, and deaths -- built with Plotly and Pandas. The project provides multiple chart types to explore and compare pandemic data across 201 countries and regions.
 
 ## Features
 
 - **Top-N Bar Charts** -- Rank countries by confirmed, recovered, or death counts with color-coded bars.
-- **Stacked Bar Charts** -- Compare confirmed, recovered, and death figures side by side for the most affected countries.
+- **Grouped bars** rank countries by confirmed cases and compare reported outcomes alongside them.
 - **Time-Series Line Charts** -- Track how case counts evolved over time for individual countries or multi-country comparisons.
 - **Word Clouds** -- Visualize relative case magnitude across countries at a glance.
-- **Flexible Data Fetching** -- Pull live data from the CSSE COVID-19 time-series repository or work offline with a local CSV cache.
+- **Offline analysis** uses a local CSV by default. You can also read the JHU archive over HTTPS.
 
 ## Sample Visualizations
 
-### Stacked Bar Chart -- Cases by Country
+### Cases by country (historical screenshot)
 
 ![Stacked Bar Chart](../MatPlot/images/Country%20wise%20COVID%20Case%20study.png)
 
@@ -34,7 +34,7 @@ Interactive visualizations of worldwide COVID-19 statistics -- confirmed cases, 
 |------|---------|
 | Python 3 | Core language |
 | Plotly | Interactive charts (bar, line, image traces) |
-| Plotly Express | High-level stacked bar charts |
+| Plotly Express | Grouped bar charts |
 | Pandas | Data loading, aggregation, and transformation |
 | WordCloud | Word cloud generation from frequency data |
 | Jupyter Notebook | Exploratory analysis and visualization |
@@ -47,14 +47,14 @@ COVID-19 time-series data is sourced from the **CSSE COVID-19 Dataset** (Johns H
 - Recovered cases -- `time_series_covid19_recovered_global.csv`
 - Deaths -- `time_series_covid19_deaths_global.csv`
 
-The dataset covers 185+ countries and territories from early 2020 onward.
+The snapshot runs from 22 January 2020 to 9 March 2023. Recovery reporting ends on 4 August 2021. The bar charts show each country’s last nonzero recovery value where available. The line chart examples stop before August 2021 so trailing zeros do not appear as a decline.
 
 ## How to Run
 
-1. **Install dependencies**
+1. **Install dependencies** in your activated environment from the repository root.
 
    ```bash
-   pip install plotly pandas wordcloud notebook
+   python -m pip install --require-hashes -r requirements.txt
    ```
 
 2. **Launch Jupyter Notebook**
@@ -66,18 +66,20 @@ The dataset covers 185+ countries and territories from early 2020 onward.
 
 3. **Open a notebook**
 
-   - `Bar Chart.ipynb` -- bar charts, stacked bars, and word clouds.
+   - `Bar Chart.ipynb` -- bar charts, grouped bars, and word clouds.
    - `Graph Chart.ipynb` -- time-series line charts with country comparisons.
+
+   Run the cells to enable interactive charts. Try changing `countries` or `top_k`, then rerun the cell. Hover over a series for the exact value. Select a legend entry to hide it.
 
 4. **Choose your data source**
 
-   Each notebook calls `get_data()` from `utils/fetch_data.py`. Pass `online=True` to fetch the latest data from the remote repository, or `online=False` to use the local CSV cache in `data/`.
+   Each notebook calls `get_data()` from `utils/fetch_data.py`. Use the default `online=False` for the local snapshot. Pass `online=True` to read the archived CSVs into memory. Neither mode writes to the checked-in data.
 
 ## Project Structure
 
 ```
 Plotly/
-├── Bar Chart.ipynb        # Bar charts, stacked bars, and word clouds
+├── Bar Chart.ipynb        # Bar charts, grouped bars, and word clouds
 ├── Graph Chart.ipynb      # Time-series line charts
 ├── README.md
 ├── data/
