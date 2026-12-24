@@ -1,87 +1,32 @@
-# Call Log Analysis
+# Call log analysis
 
-An interactive web dashboard built with Streamlit and Plotly that visualizes call log data, uncovering communication patterns and hidden insights from your phone records.
+Compare incoming and outgoing calls, explore a contact’s history, or see when calls happen during the day. The [sample CSV](data/Artifical_Call_Log_Data.csv) contains 1,749 synthetic records for 47 contacts from 29 April 2022 through 8 January 2023. The names are labels for generated data. The app reads this file locally and never connects to a phone.
 
-**[Live Demo](https://calllog.streamlit.app/)**
+[Hosted demo](https://calllog.streamlit.app/) · [All dashboards](../README.md)
 
----
+## Run locally
 
-## Features
+From the repository root, activate your [Python environment](../../README.md#python-setup) and run the following commands.
 
-- **Incoming vs Outgoing Breakdown** -- Compare the total number and duration of incoming and outgoing calls per contact.
-- **Total Call Duration** -- See how much time you spend on the phone with each person.
-- **Average Talk-Time** -- Identify contacts with the longest (or shortest) average call length.
-- **Missed Call Ranking** -- Find out who gives you the most missed calls.
-- **Rejected Call Analysis** -- View calls rejected by you and calls of yours rejected by others.
-- **Call Schedule Heatmap** -- Discover which hours of the day you are most active on the phone, split by direction.
-- **Person-Wise Deep Dive** -- Select any contact to see a full statistical breakdown of your call history with them.
-
-## Screenshots
-
-### Total Incoming vs Outgoing
-
-![Total Incoming vs Outgoing](images/Total_Incoming_vs_Outgoing.png)
-
-### Call Schedule
-
-![Call Schedule](images/Call_Hours.png)
-
-### Person-Wise Analysis
-
-![Person-Wise Analysis](images/Person_Wise_Analysis.png)
-
-## Tech Stack
-
-| Layer          | Technology              |
-|----------------|-------------------------|
-| Frontend / App | Streamlit               |
-| Visualization  | Plotly Express          |
-| Data Processing| pandas                  |
-| Language       | Python 3.8+             |
-
-## Run Locally
-
-1. **Clone the repository**
-
-   ```bash
-   git clone https://github.com/Mazhar004/python-data-visualization.git
-   cd python-data-visualization/Streamlit/CallLogAnalysis
-   ```
-
-2. **Install dependencies**
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. **Start the app**
-
-   ```bash
-   streamlit run app.py
-   ```
-
-   The dashboard will open in your browser at `http://localhost:8501`.
-
-## Project Structure
-
-```
-CallLogAnalysis/
-├── app.py                  # Streamlit application entry point
-├── requirements.txt        # Python dependencies
-├── data/
-│   └── Artifical_Call_Log_Data.csv   # Sample call log dataset
-├── images/                 # Screenshot assets for documentation
-├── notebook/
-│   ├── Artificial Data Generate.ipynb  # Notebook to generate sample data
-│   └── Call Log Analysis.ipynb         # Exploratory analysis notebook
-└── utils/
-    ├── __init__.py
-    ├── figconfig.py        # Analysis method configurations
-    ├── figview.py          # Chart generation functions
-    ├── preprocessing.py    # Data loading and filtering helpers
-    └── utils.py            # Aggregation and formatting utilities
+```sh
+python security/install.py --dashboards
+python -m streamlit run Streamlit/CallLogAnalysis/app.py --server.address=127.0.0.1 --server.port=8501
 ```
 
-## Data
+Open [the dashboard](http://127.0.0.1:8501). The app's requirements file references the [shared dashboard dependencies](../requirements.txt), so keep the directory structure intact.
 
-The included dataset (`Artifical_Call_Log_Data.csv`) is artificially generated. Each record contains a contact name, phone address, call direction, call status, duration, and timestamp.
+## Explore the sample
+
+1. Start with **Talk time by direction**. The initial view shows the ten contacts with the most answered minutes. Change **Top contacts** to see more or fewer people. Both directions stay together for each contact.
+2. Use **Date range**, **Contacts** and **Direction** to narrow the data. Both endpoints count. An empty contact selection includes everyone.
+3. Switch **Analysis** to **Answered calls by hour** for a 24-hour view, or **Contact details** for one person's counts, outcomes and talk time. The **Contact** selector also updates the metrics and export.
+4. Open **Ranking data** to read exact chart values or **Filtered call records** to inspect the source rows. **Download filtered calls (CSV)** saves the selected records with dates, names, directions, statuses and durations in seconds. The app discards the address column before caching and export.
+
+## How to read the numbers
+
+- Each row counts as a call. The sample includes two repeated rows. The full selection contains 1,159 answered calls and 2,014.25 minutes of talk time.
+- Talk time and average call length use answered calls only. With no answered calls, the average displays a dash. **Average call length** ranks contacts by their mean across all selected answered calls, then shows each direction separately.
+- **Missed calls** and **Rejected incoming calls** refer to distinct incoming statuses. **Unanswered outgoing calls** counts calls with no answer, regardless of the reason.
+- The summary and CSV include all statuses in the current selection. Changing the chart or ranking limit only changes the visualization. For example, selecting **Outgoing** with **Missed calls** leaves the chart empty while the metrics still describe the outgoing records.
+
+The [data generator](notebook/Artificial%20Data%20Generate.ipynb) creates 1,750 reproducible synthetic records in `data/generated_call_log.csv`. It leaves the original sample intact. The [analysis notebook](notebook/Call%20Log%20Analysis.ipynb) and dashboard both use the 1,749-row sample.

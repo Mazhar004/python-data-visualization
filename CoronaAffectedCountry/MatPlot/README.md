@@ -1,6 +1,6 @@
 # COVID-19 Data Visualization with Matplotlib
 
-A Python-based data visualization project that analyzes and visualizes global COVID-19 statistics using Matplotlib. The project processes time-series data for confirmed cases, recoveries, and deaths across 190+ countries, producing word clouds, stacked bar charts, comparative line graphs, and per-country trend analyses.
+A Python-based data visualization project that analyzes and visualizes global COVID-19 statistics using Matplotlib. The project processes time-series data for confirmed cases, recoveries, and deaths across 192 countries and regions, producing word clouds, stacked bar charts, comparative line graphs, and per-country trend analyses.
 
 ---
 
@@ -49,16 +49,16 @@ A Python-based data visualization project that analyzes and visualizes global CO
 
 Time-series CSV data sourced from the [Johns Hopkins CSSE COVID-19 Dataset](https://github.com/CSSEGISandData/COVID-19), accessed through the [Humanitarian Data Exchange (HDX)](https://data.humdata.org/dataset/novel-coronavirus-2019-ncov-cases).
 
-The dataset includes daily cumulative counts of confirmed cases, recoveries, and deaths by country from January 2020 onward. Local CSV snapshots are stored in the `data/` directory for offline use.
+The dataset includes daily cumulative counts of confirmed cases, recoveries, and deaths by country between 22 January 2020 and 10 April 2021. The notebooks read the CSV snapshots in `data/` without overwriting them. Chart labels use the final observation date.
 
 ---
 
 ## How to Run
 
-1. **Install dependencies**
+1. **Install dependencies** in your [activated environment](../../README.md#python-setup) from the repository root.
 
    ```bash
-   pip install pandas matplotlib wordcloud
+   python security/install.py
    ```
 
 2. **Launch Jupyter**
@@ -73,9 +73,9 @@ The dataset includes daily cumulative counts of confirmed cases, recoveries, and
    - Open `Bar.ipynb` for word clouds and bar chart visualizations.
    - Open `Graph.ipynb` for time-series line graphs and country comparisons.
 
-4. **Refresh data from the live source** (optional)
+4. **Read the JHU archive over HTTPS** (optional)
 
-   Pass `online=True` when instantiating the classes to download the latest CSV data:
+   Pass `online=True` to fetch the archived CSVs into memory. The series are cut off at the last date with reported recoveries so the active-case estimate uses a common date.
 
    ```python
    bar = CovidBar(online=True)
@@ -95,7 +95,7 @@ MatPlot/
 │   ├── Confirmed.csv          # Daily confirmed cases by country
 │   ├── Recovered.csv          # Daily recovered cases by country
 │   ├── Death.csv              # Daily death cases by country
-│   └── Stat_updated.csv       # Computed aggregate statistics
+│   └── Stat_updated.csv       # Historical aggregate file (unused)
 ├── images/                    # Saved chart outputs (PNG)
 └── utils/
     ├── graph_data_extract.py  # Loads and groups time-series CSVs for line graphs

@@ -1,124 +1,28 @@
-# Streamlit Web Applications
+# Streamlit dashboards
 
-This section contains three interactive data visualization web applications built with Streamlit. Each app is deployed and accessible via a live demo link, providing browser-based exploration of different datasets through interactive Plotly charts.
+The three dashboards run independently on bundled CSV files. Each opens with a populated chart and supports interactive filters, exact values in a table and a filtered CSV download.
 
----
+| Dashboard and guide | Data | Open locally | Hosted demo |
+| --- | --- | --- | --- |
+| [Call log analysis](CallLogAnalysis/) | 1,749 synthetic records for 47 contacts | [8501](http://127.0.0.1:8501/) | [calllog](https://calllog.streamlit.app/) |
+| [COVID-19 reports](CovidDataAnalysis/) | 201 reporting locations, January 2020 to March 2023 | [8502](http://127.0.0.1:8502/) | [visualcovid](https://visualcovid.streamlit.app/) |
+| [Bangladesh deposit rates](BangladeshBankDeposit/) | 60 banks, January 2013 to June 2023 | [8503](http://127.0.0.1:8503/) | [bdbankanalysis](https://bdbankanalysis.streamlit.app/) |
 
-## Applications
+Hosted demos may be asleep or run a different revision. Use Docker or the installer below for a build that includes the [Pillow security fix](../SECURITY.md#pillow-security-backport).
 
-### 1. COVID-19 Data Analysis
+## Launch without Docker
 
-An interactive dashboard for exploring global COVID-19 statistics. Compare confirmed cases, recoveries, and deaths across countries with line charts, and identify the most affected nations using ranked bar charts. Features dynamic date range filtering and configurable top-K country selection.
+From the repository root, [create a virtual environment](../README.md#python-setup). Install the shared dependencies once and run each app in a separate terminal with the environment activated.
 
-- **Source:** [CovidDataAnalysis/](CovidDataAnalysis/)
-- **Live Demo:** [visualcovid.streamlit.app](https://visualcovid.streamlit.app/)
-
-![COVID-19 line chart comparison](CovidDataAnalysis/images/covid_line.png)
-
-![COVID-19 bar chart of top affected countries](CovidDataAnalysis/images/covid_bar.png)
-
----
-
-### 2. Call Log Analysis
-
-Analyze call log data to uncover communication patterns. Breaks down incoming vs. outgoing call frequency and duration per contact, tracks missed and rejected calls, and visualizes hourly call activity. Supports per-person drill-down analysis.
-
-- **Source:** [CallLogAnalysis/](CallLogAnalysis/)
-- **Live Demo:** [calllog.streamlit.app](https://calllog.streamlit.app/)
-
-![Person-wise call analysis](CallLogAnalysis/images/Person_Wise_Analysis.png)
-
-![Call hours distribution](CallLogAnalysis/images/Call_Hours.png)
-
----
-
-### 3. Bangladesh Bank Deposit Rate Analysis
-
-A visual comparison tool for interest rates across scheduled banks in Bangladesh. Compare deposit scheme rates bank-by-bank or scheme-by-scheme, using publicly available data from Bangladesh Bank.
-
-- **Source:** [BangladeshBankDeposit/](BangladeshBankDeposit/)
-- **Live Demo:** [bdbankanalysis.streamlit.app](https://bdbankanalysis.streamlit.app/)
-
-![Bank-wise comparison](BangladeshBankDeposit/images/bank_wise.png)
-
-![Deposit-wise comparison](BangladeshBankDeposit/images/deposit_wise.png)
-
----
-
-## Common Tech Stack
-
-All three applications share a consistent technology stack:
-
-| Layer         | Technology       |
-|---------------|------------------|
-| Frontend / UI | Streamlit        |
-| Charting      | Plotly           |
-| Data Handling | Pandas           |
-| Language      | Python 3.8+      |
-
-The Bangladesh Bank Deposit app additionally uses `lxml` for web scraping of source data from the Bangladesh Bank website.
-
----
-
-## Running Locally
-
-Each app follows the same setup process:
-
-1. **Navigate to the app directory**
-
-   ```bash
-   cd Streamlit/<AppName>
-   ```
-
-2. **Create a virtual environment (recommended)**
-
-   ```bash
-   python -m venv venv
-   source venv/bin/activate   # On Windows: venv\Scripts\activate
-   ```
-
-3. **Install dependencies**
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Start the app**
-
-   ```bash
-   streamlit run app.py
-   ```
-
-   The app will open in your default browser at `http://localhost:8501`.
-
----
-
-## Project Structure
-
+```sh
+python security/install.py --dashboards
+python -m streamlit run Streamlit/CallLogAnalysis/app.py --server.address=127.0.0.1 --server.port=8501
+python -m streamlit run Streamlit/CovidDataAnalysis/app.py --server.address=127.0.0.1 --server.port=8502
+python -m streamlit run Streamlit/BangladeshBankDeposit/app.py --server.address=127.0.0.1 --server.port=8503
 ```
-Streamlit/
-├── CovidDataAnalysis/
-│   ├── app.py
-│   ├── covid_streamlit_view.py
-│   ├── covid_fig.py
-│   ├── utils.py
-│   ├── requirements.txt
-│   └── images/
-├── CallLogAnalysis/
-│   ├── app.py
-│   ├── utils/
-│   ├── data/
-│   ├── notebook/
-│   ├── requirements.txt
-│   └── images/
-├── BangladeshBankDeposit/
-│   ├── app.py
-│   ├── fig_generate.py
-│   ├── data_scrap.py
-│   ├── map_keys.py
-│   ├── data/
-│   ├── notebook/
-│   ├── requirements.txt
-│   └── images/
-└── README.md
-```
+
+Press Ctrl+C in each terminal to stop the servers. The per-app requirements files point to the shared lock. A host that only installs those files will get the original Pillow release. Use the Docker image or run the installer as part of the deployment build.
+
+## Launch with Docker
+
+Run `make apps` from the repository root. Use `make status` to see health checks and `make down` to stop the services. The [Docker guide](../README.md#docker-setup) covers rebuilding after edits and accessing Jupyter.

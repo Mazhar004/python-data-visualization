@@ -1,31 +1,32 @@
+"""Plot monthly deposit rates with a shared hover readout."""
+
+import pandas as pd
 import plotly.graph_objects as go
 
+COLORS = ["#1671B5", "#CF6A16", "#008573", "#8256BC", "#BA4065", "#977513"]
 
-def line_fig_gen(df, bank_name_col, date_col, title, bank_wise_flag):
-    """Generate a line chart figure from bank deposit data."""
+
+def line_fig_gen(chart: pd.DataFrame) -> go.Figure:
+    """Plot one line per bank or term and keep isolated observations visible."""
     fig = go.Figure()
-
-    for bank_name, group_df in df.groupby(bank_name_col):
-        # Skip first 2 columns (Bank Name, Date)
-        for y_col in group_df.columns[2:]:
-            name = bank_name if bank_wise_flag else y_col[-1]
-            hover_text = [f"{val}%" for val in group_df[y_col]]
-
-            fig.add_trace(
-                go.Scatter(
-                    x=group_df[date_col],
-                    y=group_df[y_col],
-                    mode="lines",
-                    name=name,
-                    hovertext=hover_text,
-                    hoverinfo="x+text",
-                )
-            )
+    for i, (label, values) in enumerate(chart.items()):
+        fig.add_scatter(
+            x=chart.index,
+            y=values,
+            name=label,
+            mode="lines+markers",
+            marker={"size": 4},
+            line={"color": COLORS[i % len(COLORS)], "width": 2},
+            hovertemplate="%{fullData.name} · %{y:.3f}%<extra></extra>",
+        )
 
     fig.update_layout(
-        title=title,
-        xaxis={"title": "Date"},
-        yaxis={"title": "Interest rate(%)"},
+        hovermode="x unified",
+        xaxis={"hoverformat": "%b %Y"},
+        yaxis={"title": "Deposit rate", "ticksuffix": "%"},
+        legend={"orientation": "h", "y": 1.02, "yanchor": "bottom"},
+        margin={"t": 20, "b": 20, "l": 10, "r": 10},
     )
-
+    if len(chart) <= 6:
+        fig.update_xaxes(tickvals=chart.index, tickformat="%b %Y")
     return fig

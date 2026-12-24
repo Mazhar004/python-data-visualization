@@ -1,70 +1,77 @@
-from itertools import product
+"""Dashboard controls, accessible tables and exports."""
 
 import streamlit as st
 
-from covid_fig import covid_analyze_bars, covid_analyze_lines
-from utils import build_bar_data, date_filter
+from covid_fig import ranking_chart, trend_chart
+from utils import LABELS, RECOVERY_END, country_ranking, country_trends
 
 
-def _compute_date_slice(date_range, min_date):
-    st_index = (date_range[0] - min_date).days + 2
-    lt_index = (date_range[1] - date_range[0]).days + st_index
-    return st_index, lt_index
+def show_data(frame, name):
+    st.download_button(
+        f"Download {name} (CSV)",
+        frame.to_csv(index=False).encode("utf-8"),
+        file_name=f"covid-{name}.csv",
+        mime="text/csv",
+        on_click="ignore",
+    )
+    with st.expander(f"View {name} data"):
+        st.dataframe(frame, hide_index=True, width="stretch")
 
 
-def covid_lines_stats(df, min_date, max_date, country_list, d_type_list):
-    st.subheader("COVID-19 Line Chart by Country")
+def show_trends(data):
+    countries = sorted(data.index.unique("Country"))
+    left, middle, right = st.columns([2, 2, 3])
+    selected = left.multiselect(
+        "Countries and regions",
+        countries,
+        default=["Bangladesh", "Pakistan"],
+        max_selections=6,
+    )
+    metrics = middle.multiselect(
+        "Measures", list(LABELS), default=["Confirmed"], format_func=LABELS.get
+    )
+    start, end = right.slider(
+        "Date range",
+        data.columns[0],
+        data.columns[-1],
+        (data.columns[0], data.columns[-1]),
+        format="DD MMM YYYY",
+    )
+    if not selected or not metrics:
+        st.info("Select at least one location and one measure to draw the chart.")
+        return
 
-    col1, col2 = st.columns([1, 3])
-    with col1:
-        countries = st.multiselect(
-            "Select countries to analyze", country_list, key="Country Name"
+    trends = country_trends(data, selected, metrics, start, end)
+    if "Recovered" in metrics and end > RECOVERY_END:
+        st.info(
+            "Recovery reporting ends on 4 August 2021. Later dates have no recovery data."
         )
-        d_types = st.multiselect(
-            "Select data types", d_type_list, key="Data Type"
-        )
-        date_range = st.slider(
-            "Select a date range",
-            min_value=min_date,
-            max_value=max_date,
-            value=(min_date, max_date),
-            key="Line Date",
-        )
-    with col2:
-        indexes = list(product(d_types, countries))
-        temp_df = df.loc[indexes, :]
+    if trends.empty:
+        return
 
-        st_index, lt_index = _compute_date_slice(date_range, min_date)
-        temp_df = date_filter(temp_df, st_index, lt_index)
-
-        fig = covid_analyze_lines(temp_df)
-        st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(trend_chart(trends), width="stretch", config={"scrollZoom": False})
+    export = trends.T.rename(columns=LABELS, level="Dataset")
+    export.columns = [f"{country} · {label}" for label, country in export.columns]
+    show_data(export.rename_axis("Date").reset_index(), "trends")
 
 
-def covid_bars_stats(df, min_date, max_date, d_type_list):
-    st.subheader("Top Countries Affected by COVID-19")
+def show_ranking(data):
+    left, middle, right = st.columns([2, 3, 2])
+    metric = left.selectbox("Rank by", list(LABELS), format_func=LABELS.get)
+    last = data.columns[-1]
+    if metric == "Recovered":
+        last = min(last, RECOVERY_END)
+    day = middle.slider(
+        "Reporting date", data.columns[0], last, last, format="DD MMM YYYY"
+    )
+    limit = right.selectbox("Top locations", [5, 10, 15, 20, 25, 30], index=1)
+    ranking = country_ranking(data, metric, day, limit)
+    if ranking.empty:
+        st.info("No reports for that date. Choose another reporting date.")
+        return
 
-    col1, col2 = st.columns([1, 3])
-    with col1:
-        top_k = st.selectbox(
-            "Select number of countries", [10, 15, 20, 25, 30], key="Top K"
-        )
-        d_types = st.selectbox(
-            "Select data type", d_type_list, key="Data Type Single"
-        )
-        date_range = st.slider(
-            "Select a date range",
-            min_value=min_date,
-            max_value=max_date,
-            value=(min_date, max_date),
-            key="Bar Date",
-        )
-    with col2:
-        temp_df = df.loc[d_types]
-
-        st_index, lt_index = _compute_date_slice(date_range, min_date)
-        temp_df = date_filter(temp_df, st_index, lt_index)
-        temp_df = build_bar_data(temp_df, d_types)
-
-        fig = covid_analyze_bars(temp_df, d_types, date_range[0], date_range[1], top_k)
-        st.plotly_chart(fig, use_container_width=True)
+    st.caption(
+        f"{LABELS[metric]} reported through {day:%d %B %Y} across all locations."
+    )
+    st.plotly_chart(ranking_chart(ranking, metric), width="stretch")
+    show_data(ranking.assign(Date=day, Measure=LABELS[metric]), "ranking")

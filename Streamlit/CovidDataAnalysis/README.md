@@ -1,82 +1,24 @@
-# COVID-19 Data Visualization
+# COVID-19 reports
 
-An interactive web dashboard for exploring COVID-19 statistics across countries and time periods. Built with Streamlit and Plotly, it provides line charts for country-level trend comparisons and bar charts highlighting the most affected nations worldwide.
+The dashboard reads a [local CSV](../../CoronaAffectedCountry/Plotly/data/full_stats.csv) derived from the [Johns Hopkins CSSE archive](https://github.com/CSSEGISandData/COVID-19). The snapshot contains 201 reporting locations and runs from 22 January 2020 through 9 March 2023. Locations include territories and special reporting groups.
 
-**[Live Demo](https://visualcovid.streamlit.app/)**
+[Hosted demo](https://visualcovid.streamlit.app/) · [All dashboards](../README.md)
 
----
+## Run locally
 
-## Features
+From the repository root, activate your [Python environment](../../README.md#python-setup) and run the following commands.
 
-- **Country Comparison Line Charts** -- Select multiple countries and data types (Confirmed, Recovered, Death) to visualize trends over a customizable date range.
-- **Top Affected Countries Bar Charts** -- Rank the most impacted countries by a selected metric, with configurable top-K filtering (10 to 30).
-- **Interactive Date Range Slider** -- Narrow down the analysis window using an intuitive slider control.
-- **Dynamic Filtering** -- Choose data types and countries on the fly; charts update instantly.
-
-## Screenshots
-
-### Country-wise Trend Comparison
-
-![Country-wise line chart comparison](images/covid_line.png)
-
-### Top Affected Countries
-
-![Bar chart of top affected countries](images/covid_bar.png)
-
-## Tech Stack
-
-| Layer          | Technology              |
-|----------------|-------------------------|
-| Frontend / UI  | Streamlit 1.22          |
-| Charting       | Plotly 5.14             |
-| Data Handling  | Pandas                  |
-| Language       | Python 3.8+             |
-
-## How to Run Locally
-
-1. **Clone the repository**
-
-   ```bash
-   git clone https://github.com/Mazhar004/python-data-visualization.git
-   cd python-data-visualization/Streamlit/CovidDataAnalysis
-   ```
-
-2. **Create a virtual environment (recommended)**
-
-   ```bash
-   python -m venv venv
-   source venv/bin/activate   # On Windows: venv\Scripts\activate
-   ```
-
-3. **Install dependencies**
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Run the app**
-
-   ```bash
-   streamlit run app.py
-   ```
-
-   The app will open in your default browser at `http://localhost:8501`.
-
-## Project Structure
-
-```
-CovidDataAnalysis/
-├── app.py                    # Application entry point and data loading
-├── covid_streamlit_view.py   # Streamlit layout and widget definitions
-├── covid_fig.py              # Plotly figure builders (line and bar charts)
-├── utils.py                  # Helper functions (date filtering, color mapping)
-├── requirements.txt          # Python dependencies
-├── images/                   # Screenshot assets
-│   ├── covid_line.png
-│   └── covid_bar.png
-└── README.md
+```sh
+python security/install.py --dashboards
+python -m streamlit run Streamlit/CovidDataAnalysis/app.py --server.address=127.0.0.1 --server.port=8502
 ```
 
-## Data Source
+Open [the local dashboard](http://127.0.0.1:8502/). Keep the repository structure intact so the dashboard can find the data.
 
-COVID-19 case data sourced from the [Humanitarian Data Exchange](https://data.humdata.org/dataset/novel-coronavirus-2019-ncov-cases).
+## Read the charts
+
+- **Compare locations** starts with confirmed cases for Bangladesh and Pakistan. Choose up to six locations, select one or more measures and drag either end of the date range. Both endpoints count. A single-day selection produces individual points.
+- **Global ranking** compares all reporting locations on a single date. Choose the measure and the number of results, from 5 to 30. The ranking is independent of the filters in the comparison tab.
+- Hover for counts, select a legend entry to toggle a series or open the data table below the chart. Each tab exports its own selection as CSV. Legend visibility only affects the chart.
+
+The figures show cumulative reports. Narrowing a time range preserves the totals from earlier dates. The final nonzero global recovery report is **4 August 2021**. The dashboard treats subsequent recovery placeholders as unavailable, leaves the cells blank in mixed-date exports and limits the recovery ranking to that date.

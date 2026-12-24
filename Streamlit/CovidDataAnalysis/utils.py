@@ -1,29 +1,29 @@
+"""Read the historical snapshot without treating missing reports as new counts."""
+
+from datetime import date
+from pathlib import Path
+
 import pandas as pd
 
-COLOR_MAP = {
-    "Recovered": "limegreen",
-    "Confirmed": "darkorange",
-    "Death": "crimson",
-}
+LABELS = {"Confirmed": "Confirmed cases", "Death": "Deaths", "Recovered": "Recoveries"}
+RECOVERY_END = date(2021, 8, 4)
 
 
-def date_filter(df, st_index, lt_index):
-    return df.iloc[:, st_index:lt_index + 1]
+def read_snapshot(path: Path) -> pd.DataFrame:
+    data = pd.read_csv(path, index_col=["Dataset", "Country"])
+    data.columns = pd.to_datetime(data.columns, format="%Y-%m-%d").date
+    data = data.sort_index(axis="columns").astype("Int64")
+    # The archive switches all recovery series to placeholders after this date.
+    data.loc["Recovered", data.columns > RECOVERY_END] = pd.NA
+    return data
 
 
-def build_bar_data(df, d_types):
-    transform_df = df.mask(df == 0).ffill(axis=1)
-
-    last_values = pd.to_numeric(transform_df.iloc[:, -1], errors="coerce").fillna(0)
-
-    f_df = pd.DataFrame({
-        "Country": transform_df.index,
-        "Value": last_values.values,
-        "Dataset": d_types,
-    }).sort_values(by="Value", ascending=False)
-
-    return f_df
+def country_trends(data, countries, metrics, start, end):
+    """Select actual column labels, including both ends and single-day ranges."""
+    selected = pd.MultiIndex.from_product([metrics, countries], names=data.index.names)
+    return data.reindex(selected).loc[:, start:end].dropna(how="all")
 
 
-def get_color(df_types):
-    return COLOR_MAP.get(df_types)
+def country_ranking(data, metric, day, limit):
+    """Compare cumulative values on one reporting date across all locations."""
+    return data.loc[metric, day].dropna().nlargest(limit).rename("Count").reset_index()

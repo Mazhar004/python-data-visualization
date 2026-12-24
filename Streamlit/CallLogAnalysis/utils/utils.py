@@ -1,49 +1,42 @@
-"""Utility functions for call log data aggregation and formatting."""
+"""Aggregations for the filtered call log."""
 
 import pandas as pd
 
-
-def cal_total_min(df: pd.DataFrame) -> float:
-    """Calculate total call duration in minutes."""
-    return df.Duration.sum().total_seconds() // 60
+from utils.figconfig import Ranking
 
 
-def average_total_sec(df: pd.DataFrame) -> int:
-    """Calculate average call duration in seconds."""
-    return int(df.Duration.mean().total_seconds())
+def rank_contacts(calls: pd.DataFrame, ranking: Ranking, limit: int) -> pd.DataFrame:
+    """Rank contacts before splitting them so both directions stay together."""
+    matching = calls.loc[calls["Status"] == ranking.status]
+    keys = ["Name", "Direction"] if ranking.by_direction else ["Name"]
+
+    def aggregate(columns: list[str]) -> pd.Series:
+        grouped = matching.groupby(columns)["Seconds"]
+        if ranking.unit == "Minutes":
+            return grouped.sum() / 60
+        if ranking.unit == "Seconds":
+            return grouped.mean()
+        return grouped.size()
+
+    # The overall mean weights each call equally, even with unequal direction counts.
+    order = aggregate(["Name"]).nlargest(limit).index
+    values = aggregate(keys).rename(ranking.unit).reset_index()
+    values = values[values["Name"].isin(order)]
+    return values.sort_values("Name", key=lambda names: names.map(order.get_loc))
 
 
-def frequency_count(df: pd.DataFrame) -> int:
-    """Count the number of call records."""
-    return df.Duration.count()
-
-
-def hour_format(hour: int) -> str:
-    """Convert 24-hour integer to 12-hour AM/PM string."""
-    if hour == 0:
-        return "12 AM"
-    period = "AM" if hour < 12 else "PM"
-    display_hour = hour if hour <= 12 else hour - 12
-    return f"{display_hour} {period}"
-
-
-def individual_count(
-    person_df: pd.DataFrame, field: str, col_name: str = "Frequency"
-) -> pd.DataFrame:
-    """Count occurrences of each unique value in a given field."""
-    temp_df = person_df[field].value_counts().to_frame(name=col_name)
-    temp_df.index.name = "Field"
-    return temp_df
-
-
-def individual_group(
-    person_df: pd.DataFrame,
-    func: callable,
-    index: dict,
-    col_name: str = "Frequency",
-) -> pd.DataFrame:
-    """Group by Direction, apply an aggregation function, and rename the index."""
-    temp_df = person_df.groupby("Direction").apply(func).to_frame(col_name)
-    temp_df = temp_df.rename(index=index)
-    temp_df.index.name = "Field"
-    return temp_df
+def direction_summary(calls: pd.DataFrame) -> pd.DataFrame:
+    """Keep call counts separate from total and average answered duration."""
+    answered = calls.loc[calls["Status"] == "Answered"].groupby("Direction")["Seconds"]
+    return (
+        pd.DataFrame(
+            {
+                "Calls": calls.groupby("Direction").size(),
+                "Answered": answered.size(),
+                "Talk time (min)": answered.sum() / 60,
+                "Average (sec)": answered.mean(),
+            }
+        )
+        .fillna({"Answered": 0, "Talk time (min)": 0})
+        .round(2)
+    )

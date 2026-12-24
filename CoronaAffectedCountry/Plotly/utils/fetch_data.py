@@ -1,87 +1,44 @@
-from datetime import datetime
+from io import BytesIO
 from pathlib import Path
 
 import pandas as pd
+import requests
+
+MAX_CSV_BYTES = 8 * 1024 * 1024
+BASE_URL = (
+    "https://raw.githubusercontent.com/CSSEGISandData/COVID-19/master/"
+    "csse_covid_19_data/csse_covid_19_time_series/time_series_covid19_"
+)
+DATA_URLS = {
+    "Confirmed": f"{BASE_URL}confirmed_global.csv",
+    "Recovered": f"{BASE_URL}recovered_global.csv",
+    "Death": f"{BASE_URL}deaths_global.csv",
+}
+SNAPSHOT = Path(__file__).resolve().parents[1] / "data" / "full_stats.csv"
 
 
-def parse_date(date_str):
-    """Parse a date string, trying MM/DD/YY format first, then YYYY-MM-DD."""
-    try:
-        return datetime.strptime(date_str, '%m/%d/%y')
-    except ValueError:
-        return datetime.strptime(date_str, '%Y-%m-%d')
+def get_data(online=False):
+    """Load the snapshot, or query the JHU archive without modifying local files."""
+    if not online:
+        df = pd.read_csv(SNAPSHOT, index_col=["Dataset", "Country"])
+        df.columns = pd.to_datetime(df.columns, format="%Y-%m-%d")
+        return df
 
-
-def convert_columns_to_dates(df):
-    """Convert DataFrame column names from date strings to datetime objects."""
-    df.columns = [parse_date(col) for col in df.columns]
-    return df
-
-
-def df_get_format(url_dict):
-    """Fetch CSVs from URLs, aggregate by country, and combine into a single DataFrame."""
-    drop_cols = ['Province/State', 'Lat', 'Long']
-    group_col = 'Country/Region'
-
-    df_list = []
-    for url in url_dict.values():
-        t_df = pd.read_csv(url)
-        t_df = t_df.drop(drop_cols, axis=1)
-        t_df = t_df.groupby(group_col, as_index=True).apply(lambda x: x.sum())
-        t_df = t_df.drop(group_col, axis=1)
-        t_df = convert_columns_to_dates(t_df)
-        df_list.append(t_df)
-
-    return pd.concat(
-        df_list,
-        keys=url_dict.keys(),
-        names=['Dataset', 'Country'],
-    )
-
-
-def get_data(online=True):
-    """Fetch COVID-19 data either from remote CSVs or a local cache."""
-    url_dict = {
-        'Confirmed': (
-            'https://data.humdata.org/hxlproxy/api/data-preview.csv'
-            '?url=https%3A%2F%2Fraw.githubusercontent.com%2FCSSEGISandData%2FCOVID-19'
-            '%2Fmaster%2Fcsse_covid_19_data%2Fcsse_covid_19_time_series'
-            '%2Ftime_series_covid19_confirmed_global.csv'
-            '&filename=time_series_covid19_confirmed_global.csv'
-        ),
-        'Recovered': (
-            'https://data.humdata.org/hxlproxy/api/data-preview.csv'
-            '?url=https%3A%2F%2Fraw.githubusercontent.com%2FCSSEGISandData%2FCOVID-19'
-            '%2Fmaster%2Fcsse_covid_19_data%2Fcsse_covid_19_time_series'
-            '%2Ftime_series_covid19_recovered_global.csv'
-            '&filename=time_series_covid19_recovered_global.csv'
-        ),
-        'Death': (
-            'https://data.humdata.org/hxlproxy/api/data-preview.csv'
-            '?url=https%3A%2F%2Fraw.githubusercontent.com%2FCSSEGISandData%2FCOVID-19'
-            '%2Fmaster%2Fcsse_covid_19_data%2Fcsse_covid_19_time_series'
-            '%2Ftime_series_covid19_deaths_global.csv'
-            '&filename=time_series_covid19_deaths_global.csv'
-        ),
-    }
-
-    data_dir = Path('data')
-    data_dir.mkdir(exist_ok=True)
-    filepath = data_dir / 'full_stats.csv'
-
-    if online:
-        print('Fetching data online')
-        df = df_get_format(url_dict)
-        df.to_csv(filepath)
-    else:
-        try:
-            print('Fetching data locally')
-            df = pd.read_csv(filepath)
-            df = df.set_index(['Dataset', 'Country'])
-            df = convert_columns_to_dates(df)
-        except FileNotFoundError:
-            print('Data not available locally, fetching online.\nPlease wait...')
-            df = df_get_format(url_dict)
-            df.to_csv(filepath)
-
-    return df
+    frames = {}
+    for category, url in DATA_URLS.items():
+        with requests.get(
+            url, timeout=(5, 30), allow_redirects=False, stream=True
+        ) as response:
+            response.raise_for_status()
+            if response.status_code != 200:
+                raise ValueError(
+                    f"Unexpected response from the JHU archive: {response.status_code}"
+                )
+            csv = response.raw.read(MAX_CSV_BYTES + 1, decode_content=True)
+            if len(csv) > MAX_CSV_BYTES:
+                raise ValueError("The archive file exceeds 8 MiB")
+        df = pd.read_csv(BytesIO(csv), index_col="Country/Region")
+        df = df.drop(columns=["Province/State", "Lat", "Long"])
+        df.columns = pd.to_datetime(df.columns, format="%m/%d/%y")
+        frames[category] = df.apply(pd.to_numeric).groupby(level=0).sum()
+    return pd.concat(frames, names=["Dataset", "Country"])

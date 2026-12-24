@@ -1,15 +1,27 @@
-.git
-.gitignore
-.venv
-venv
-env
-__pycache__
-*.pyc
-.ipynb_checkpoints
-.vscode
-.idea
-.DS_Store
-docs/
-.github/
-*.md
+# Only package the projects and their checked-in data. Keep local secrets,
+# environments, scratch directories and user call histories out of the context.
+**
 !requirements.txt
+!Streamlit/requirements.txt
+!Streamlit/*/*.py
+!Streamlit/CallLogAnalysis/utils/*.py
+!Streamlit/*/notebook/*.ipynb
+!Streamlit/CallLogAnalysis/data/Artifical_Call_Log_Data.csv
+!Streamlit/BangladeshBankDeposit/data/Processed_11 Aug 2023.csv
+!CoronaAffectedCountry/*/*.ipynb
+!CoronaAffectedCountry/*/utils/*.py
+!CoronaAffectedCountry/*/data/*.csv
+!GeometricShape/*.ipynb
+!KuetStudentGenderRatio/*.ipynb
+!KuetStudentGenderRatio/data/Last Updated.csv
+!Matplot2D3D/*.ipynb
+!ProgressBar/*.ipynb
+!ProgressBar/progress_bar.py
+!SSCScholarship/*.ipynb
+!SSCScholarship/data/ssc-briti-din.pdf
+!.streamlit/config.toml
+!security/build.txt
+!security/build_pillow.py
+!security/verify_pillow.py
+!security/CVE-2026-137940.patch
+!security/source.txt

@@ -1,11 +1,11 @@
 # KUET Student Gender Ratio
 
-A data visualization project that scrapes real-time student enrollment data from the official KUET (Khulna University of Engineering and Technology) web portal and visualizes the male-to-female student ratio across all departments.
+The notebook compares enrollment across 15 departments at Khulna University of Engineering and Technology (KUET) using the 27 October 2019 snapshot.
 
 ## Features
 
-- Scrapes live student data from the official KUET website using BeautifulSoup
-- Caches scraped data locally as CSV for offline use
+- Loads the local CSV by default
+- Supports an optional HTTPS request to the original KUET student list
 - Generates two types of bar chart visualizations:
   - **Department-wise breakdown** -- stacked bar chart showing the percentage of male and female students in each department
   - **University-wide distribution** -- bar chart showing how female students are distributed across departments
@@ -31,10 +31,11 @@ A data visualization project that scrapes real-time student enrollment data from
 
 ## How to Run
 
-1. Install dependencies:
+1. From the repository root, activate your [Python environment](../README.md#python-setup) and install the pinned dependencies.
 
    ```bash
-   pip install requests beautifulsoup4 pandas matplotlib
+   python security/install.py
+   cd KuetStudentGenderRatio
    ```
 
 2. Open and run the Jupyter notebook:
@@ -43,7 +44,7 @@ A data visualization project that scrapes real-time student enrollment data from
    jupyter notebook "Kuet Student Gender Ratio.ipynb"
    ```
 
-   The notebook will attempt to fetch live data from the KUET portal. If the request fails, it falls back to the cached CSV in the `data/` directory.
+   Run the cells in order. To try a refresh, change the load cell to `df = data_extract(online=True)`. If the historical endpoint is unavailable or the table has changed, the notebook warns you and loads the bundled CSV. It leaves the original file intact.
 
 ## Project Structure
 
@@ -60,4 +61,4 @@ KuetStudentGenderRatio/
 
 ## Data Source
 
-Student data is publicly available from the [KUET official portal](http://www.kuet.ac.bd/).
+The snapshot originated from the [KUET official portal](https://www.kuet.ac.bd/).
