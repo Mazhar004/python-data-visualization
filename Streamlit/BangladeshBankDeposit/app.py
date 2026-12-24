@@ -1,134 +1,137 @@
-from itertools import product
-import os
-import datetime
-import pandas as pd
+"""Explore historical Bangladesh Bank deposit rates from the bundled snapshot."""
 
-# Web
+from pathlib import Path
+
+import pandas as pd
 import streamlit as st
 
-from map_keys import BANK_ABBREVIATION, DEPOSIT_TYPE, TENURE
 from fig_generate import line_fig_gen
+from map_keys import BANK_ABBREVIATION, BANK_GROUPS, DEPOSIT_LABELS, TERM_LABELS
 
-st.set_page_config(page_title="Bank Stats", layout="wide")
-# Disable Streamlit menu button and footer
-st.markdown(
-    """
-    <style>
-    #MainMenu, footer {visibility: hidden;}
-    </style>
-    """,
-    unsafe_allow_html=True
-)
-
-github_logo = 'https://img.shields.io/badge/GitHub-Repo-blue?logo=github'
-repo_url = 'https://github.com/Mazhar004/python-data-visualization/tree/master/Streamlit/BangladeshBankDeposit'
-repo = f'[![GitHub Repo]({github_logo})]({repo_url})'
-st.markdown(repo, unsafe_allow_html=True)
-
-
-def date_conv(str_date, format='%Y-%m-%d'):
-    str_date = datetime.datetime.strptime(str_date, format).date()
-    return str_date
+DATA_PATH = Path(__file__).parent / "data" / "Processed_11 Aug 2023.csv"
+SOURCE = "https://www.bb.org.bd/en/index.php/financialactivity/interestdeposit"
 
 
 @st.cache_data
-def data_load(csv_path):
-    df = pd.read_csv(csv_path, header=[0, 1])
-
-    bank_name_col, date_col, *_ = df.columns
-
-    df[bank_name_col] = df[bank_name_col].replace(BANK_ABBREVIATION)
-    df[date_col] = df[date_col].apply(date_conv)
-    bank_name_list = df[bank_name_col].unique()
-
-    temp_dates = df[date_col].iloc[0], df[date_col].iloc[-1]
-    min_date, max_date = map(lambda x: x.strftime("%d %b, %Y"), temp_dates)
-    subheader = f'Deposit Rate Analysis for Banks of Bangladesh from ({min_date} - {max_date})'
-
-    return df, bank_name_list, subheader
+def load_rates(path: Path) -> pd.DataFrame:
+    """Keep the bank codes distinct and preserve missing months for the chart."""
+    df = pd.read_csv(path, header=[0, 1], index_col=[0, 1])
+    df.index.names = ["Bank", "Month"]
+    df.columns.names = ["Deposit type", "Term or amount"]
+    df = df.drop(index=BANK_GROUPS, level="Bank", errors="ignore")
+    rates = df.melt(ignore_index=False, value_name="Rate (%)").reset_index()
+    rates["Month"] = pd.to_datetime(rates["Month"], format="%Y-%m-%d")
+    rates["Deposit type"] = rates["Deposit type"].replace(DEPOSIT_LABELS)
+    rates["Term or amount"] = rates["Term or amount"].replace(TERM_LABELS)
+    return rates
 
 
-# Dynamic filepath load
-current_dir = os.path.dirname(os.path.abspath(__file__))
-root = os.path.dirname(os.path.dirname(current_dir))
-filename = "Streamlit/BangladeshBankDeposit/data/Processed_11 Aug 2023.csv"
-csv_path = os.path.join(root, filename)
-
-# Data Load
-df, bank_name_list, subheader = data_load(csv_path)
-bank_name_col, date_col, *columns = df.columns
+def bank_label(code: str) -> str:
+    return BANK_ABBREVIATION.get(code, code)
 
 
-st.subheader(subheader)
+st.set_page_config(page_title="Bangladesh deposit rates", layout="wide")
+st.title("Bangladesh deposit rates")
+try:
+    rates = load_rates(DATA_PATH)
+except (OSError, ValueError, KeyError):
+    st.error("Could not load the deposit rates. Restore the bundled CSV and reload.")
+    st.stop()
+if rates.empty:
+    st.info("The deposit rate file has no observations.")
+    st.stop()
 
-comp_type = ["Bank Wise", "Same Bank Deposit Wise"]
-comp = st.selectbox("Comparision Type",
-                    comp_type,
-                    key='Comparision Type')
+months = sorted(rates["Month"].unique())
+banks = sorted(rates["Bank"].unique(), key=bank_label)
+st.caption(
+    f"Historical annual rates from [Bangladesh Bank]({SOURCE}) · "
+    f"{months[0]:%b %Y} – {months[-1]:%b %Y} · {len(banks)} banks"
+)
 
-bank_wise_flag = comp == comp_type[0]
+mode_col, type_col, period_col = st.columns([1, 1, 2])
+mode = mode_col.selectbox("Compare", ["Banks", "Terms at one bank"])
+by_bank = mode == "Banks"
+deposit = type_col.selectbox("Deposit type", list(DEPOSIT_LABELS.values()))
+start, end = period_col.select_slider(
+    "Reporting months",
+    options=months,
+    value=(months[0], months[-1]),
+    format_func=lambda month: month.strftime("%b %Y"),
+)
 
-col1, col2, col3 = st.columns([1, 1, 1])
-with col1:
-    if bank_wise_flag:
-        name_list = st.multiselect("Select Bank Names",
-                                   BANK_ABBREVIATION.values(),
-                                   key='Bank Name')
-    else:
-        name_list = st.selectbox("Select Bank Names",
-                                 BANK_ABBREVIATION.values(),
-                                 key='Bank Name')
+product = rates.loc[rates["Deposit type"] == deposit]
+terms = product["Term or amount"].unique().tolist()
+term_label = "Amount (BDT)" if deposit == "Special notice deposit (SND)" else "Term"
+bank_col, term_col = st.columns([2, 1])
+if by_bank:
+    selected = bank_col.multiselect(
+        "Banks",
+        banks,
+        default=[code for code in ("AGRANI", "BRAC", "SONALI") if code in banks],
+        format_func=bank_label,
+        placeholder="Select banks to compare",
+    )
+else:
+    selected = [bank_col.selectbox("Bank", banks, format_func=bank_label)]
 
-with col2:
-    dtype = st.selectbox("Select Deposit Type",
-                         DEPOSIT_TYPE,
-                         key='Deposit Name')
-with col3:
-    if dtype:
-        if bank_wise_flag:
-            duration = st.selectbox("Select Amount/Duration of Deposit",
-                                    TENURE[dtype],
-                                    key='Deposit Duration')
-        else:
-            duration = st.multiselect("Select Amount/Duration of Deposit",
-                                      TENURE[dtype],
-                                      key='Deposit Duration')
+if len(terms) == 1:
+    selected_terms = terms
+    term_col.caption("Savings accounts have a single rate per bank and month.")
+elif by_bank:
+    selected_terms = [term_col.selectbox(term_label, terms)]
+else:
+    selected_terms = term_col.multiselect(term_label, terms, default=terms[:3])
 
-if name_list and dtype and duration:
-    name_list = name_list if isinstance(name_list, list) else [name_list]
-    duration = duration if isinstance(duration, list) else [duration]
+if not selected:
+    st.info("Choose at least one bank to view the rates.")
+    st.stop()
+if not selected_terms:
+    st.info("Choose at least one term or amount to view the rates.")
+    st.stop()
 
-    temp_list = []
-    duration_text = []
-    for d in duration:
-        if d == "Not Applicable":
-            temp_list.append(DEPOSIT_TYPE[dtype])
-            continue
-        temp_list.append(d)
-        duration_text.append(d)
+filtered = product.loc[
+    product["Month"].between(start, end)
+    & product["Bank"].isin(selected)
+    & product["Term or amount"].isin(selected_terms)
+].dropna(subset=["Rate (%)"])
+if filtered.empty:
+    st.info("No rates were reported for this selection. Try other months or banks.")
+    st.stop()
 
-    duration = temp_list
-    duration_text = "\" VS \"".join(duration_text).strip()
+series = "Bank" if by_bank else "Term or amount"
+order = selected if by_bank else selected_terms
+chart = filtered.pivot(index="Month", columns=series, values="Rate (%)")
+missing = [key for key in order if key not in chart]
+if missing:
+    st.info("No rates in this period for " + ", ".join(missing) + ".")
+chart = chart.reindex(
+    index=pd.date_range(start, end, freq="MS"),
+    columns=[key for key in order if key in chart],
+)
 
-    if bank_wise_flag:
-        title = f"{comp} comparision \"{dtype}\""
-        if duration_text:
-            title += f" for \"{duration_text}\""
+values = filtered["Rate (%)"]
+count, low, middle, high = st.columns(4)
+count.metric("Reported rates", f"{values.size:,}", border=True)
+low.metric("Lowest rate", f"{values.min():.3f}%", border=True)
+middle.metric("Median rate", f"{values.median():.3f}%", border=True)
+high.metric("Highest rate", f"{values.max():.3f}%", border=True)
 
-    else:
-        title = f"\"{name_list[0]}\" comparision of \"{dtype}\""
+context = selected_terms[0] if by_bank else bank_label(selected[0])
+st.subheader(deposit if by_bank and len(terms) == 1 else f"{deposit} · {context}")
+st.plotly_chart(line_fig_gen(chart), width="stretch", config={"scrollZoom": False})
+st.caption(
+    "Gaps indicate missing reports. Select a legend entry to hide or show a line."
+)
 
-    y_cols = list(product([DEPOSIT_TYPE[dtype]], duration))
-    final_col = [bank_name_col, date_col]+y_cols
-
-    # Bank Filter
-    temp_df = df[df[bank_name_col].isin(name_list)]
-    # Column Filter
-    temp_df = temp_df.get(final_col).reset_index(drop=True)
-
-    fig = line_fig_gen(temp_df,
-                       bank_name_col,
-                       date_col,
-                       title,
-                       bank_wise_flag)
-    st.plotly_chart(fig, use_container_width=True)
+export = filtered.sort_values(["Month", "Bank"], ascending=[False, True]).copy()
+export.insert(2, "Bank name", export["Bank"].map(bank_label))
+export["Month"] = export["Month"].dt.date
+st.download_button(
+    "Download filtered rates (CSV)",
+    data=export.to_csv(index=False, float_format="%.3f"),
+    file_name=f"deposit-rates-{start:%Y-%m}-{end:%Y-%m}.csv",
+    mime="text/csv",
+    on_click="ignore",
+)
+with st.expander("View reported rates"):
+    st.dataframe(export, hide_index=True, width="stretch")

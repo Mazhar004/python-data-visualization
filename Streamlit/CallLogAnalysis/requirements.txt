@@ -1,2 +1,1 @@
-plotly==5.14.1
-streamlit==1.22.0
+-r ../requirements.txt

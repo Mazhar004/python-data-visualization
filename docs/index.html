@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Explore three interactive Streamlit dashboards and seven Python projects with Plotly, Matplotlib and Jupyter.">
+  <title>Python Data Visualization · PyViz Portfolio</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="gallery.css">
+  <script defer src="gallery.js"></script>
+</head>
+<body>
+  <a class="skip" href="#projects">Skip to projects</a>
+  <header>
+    <nav class="wrap" aria-label="Main">
+      <a href="./" class="brand" aria-label="PyViz home">
+        <svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 22V14M10 28V8M17 32V4M24 25V11M31 21V15"/>
+        </svg>
+        PyViz
+      </a>
+      <a href="#projects">Projects</a>
+      <a href="#setup">Run locally</a>
+      <a class="repo" href="https://github.com/Mazhar004/python-data-visualization">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero wrap" aria-labelledby="title">
+      <div>
+        <p class="eyebrow">Mazhar’s portfolio</p>
+        <h1 id="title">Python data<br><span>visualization</span></h1>
+        <p class="intro">Explore historical data, compare call patterns and draw mathematical curves with Python.</p>
+        <a class="cta" href="#projects">Browse projects <span aria-hidden="true">↓</span></a>
+      </div>
+      <figure id="playground" hidden>
+        <div class="figure-head">
+          <figcaption>Curve explorer</figcaption>
+          <button type="button" id="reset">Reset <span aria-hidden="true">↺</span></button>
+        </div>
+        <svg id="plot" role="img" aria-labelledby="curve-title" viewBox="0 0 560 264">
+          <title id="curve-title">A family of sine curves</title>
+          <defs>
+            <pattern id="grid" width="40" height="33" patternUnits="userSpaceOnUse">
+              <path d="M40 0H0V33" fill="none" stroke="#233349"/>
+            </pattern>
+            <linearGradient id="spectrum">
+              <stop stop-color="#53eed0"/>
+              <stop offset=".5" stop-color="#669fff"/>
+              <stop offset="1" stop-color="#c59bff"/>
+            </linearGradient>
+          </defs>
+          <rect width="560" height="264" fill="url(#grid)"/>
+          <g id="curves" fill="none" stroke="url(#spectrum)" stroke-width="1.35"></g>
+        </svg>
+        <div class="controls">
+          <select id="shape" aria-label="Curve family">
+            <option value="sine">Sine waves</option>
+            <option value="orbit">Orbits</option>
+            <option value="rose">Rose curves</option>
+          </select>
+          <label for="frequency">Frequency</label>
+          <input id="frequency" type="range" min="1" max="8" step="1" value="3">
+          <output for="frequency" id="value">3</output>
+        </div>
+      </figure>
+    </section>
+    <section class="wrap" id="projects" aria-labelledby="projects-title">
+      <div class="section-head">
+        <h2 id="projects-title">Projects <span id="count" role="status">10</span></h2>
+        <label class="search" hidden>
+          <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/>
+          </svg>
+          <input type="search" id="search" aria-label="Search projects and libraries" placeholder="Search projects and libraries">
+        </label>
+      </div>
+      <div class="filters" role="group" aria-label="Filter projects" hidden>
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="dashboard" aria-pressed="false">Dashboards</button>
+        <button type="button" data-filter="analysis" aria-pressed="false">Data analysis</button>
+        <button type="button" data-filter="math" aria-pressed="false">Math &amp; art</button>
+        <button type="button" data-filter="utility" aria-pressed="false">Utilities</button>
+      </div>
+      <p id="empty" hidden>No matching projects. <button id="clear" type="button">Clear filters</button></p>
+      <div class="gallery">
+        <article data-category="dashboard">
+          <a class="preview" href="previews/calls.svg" aria-label="Enlarge Call log analysis chart">
+            <img src="previews/calls.svg" alt="Incoming and outgoing calls by hour" loading="lazy" width="480" height="254">
+          </a>
+          <div class="details">
+            <p class="stack">Streamlit · Plotly · pandas</p>
+            <h3>Call log analysis</h3>
+            <p>Compare talk time for 47 fictional contacts or see which hours are busiest.</p>
+            <div class="links">
+              <a href="https://calllog.streamlit.app/">Open demo <span aria-hidden="true">↗</span></a>
+              <a href="https://github.com/Mazhar004/python-data-visualization/tree/main/Streamlit/CallLogAnalysis">Source &amp; guide <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article data-category="dashboard">
+          <a class="preview" href="previews/covid.svg" aria-label="Enlarge COVID-19 reports chart">
+            <img src="previews/covid.svg" alt="Cumulative confirmed cases for Bangladesh and Pakistan" loading="lazy" width="480" height="254">
+          </a>
+          <div class="details">
+            <p class="stack">Streamlit · Plotly · pandas</p>
+            <h3>COVID-19 reports</h3>
+            <p>Compare reports from 201 locations and rank them on a specific date from 2020 to 2023.</p>
+            <div class="links">
+              <a href="https://visualcovid.streamlit.app/">Open demo <span aria-hidden="true">↗</span></a>
+              <a href="https://github.com/Mazhar004/python-data-visualization/tree/main/Streamlit/CovidDataAnalysis">Source &amp; guide <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article data-category="dashboard">
+          <a class="preview" href="previews/banks.svg" aria-label="Enlarge Bangladesh deposit rates chart">
+            <img src="previews/banks.svg" alt="Monthly fixed deposit rates at Agrani, BRAC and Sonali" loading="lazy" width="480" height="254">
+          </a>
+          <div class="details">
+            <p class="stack">Streamlit · Plotly · pandas</p>
+            <h3>Bangladesh deposit rates</h3>
+            <p>Compare historical rates across 60 banks or inspect terms at a single bank.</p>
+            <div class="links">
+              <a href="https://bdbankanalysis.streamlit.app/">Open demo <span aria-hidden="true">↗</span></a>
+              <a href="https://github.com/Mazhar004/python-data-visualization/tree/main/Streamlit/BangladeshBankDeposit">Source &amp; guide <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article data-category="math">
+          <a class="preview" href="previews/art.png" aria-label="Enlarge Mathematical art chart">
+            <img src="previews/art.png" alt="A three-dimensional normal distribution" loading="lazy" width="480" height="254">
+          </a>
+          <div class="details">
+            <p class="stack">Jupyter · Matplotlib · NumPy</p>
+            <h3>Mathematical art</h3>
+            <p>Plot a spiral of primes, layered heart curves, sine waves and a 3D normal distribution.</p>
+            <div class="links">
+              <a href="https://github.com/Mazhar004/python-data-visualization/tree/main/Matplot2D3D">Source &amp; guide <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article data-category="analysis">
+          <a class="preview" href="previews/kuet.png" aria-label="Enlarge KUET enrollment chart">
+            <img src="previews/kuet.png" alt="Students by department in October 2019" loading="lazy" width="480" height="254">
+          </a>
+          <div class="details">
+            <p class="stack">Jupyter · Matplotlib · pandas</p>
+            <h3>KUET enrollment</h3>
+            <p>Explore the gender breakdown across 15 departments in the 2019 university snapshot.</p>
+            <div class="links">
+              <a href="https://github.com/Mazhar004/python-data-visualization/tree/main/KuetStudentGenderRatio">Source &amp; guide <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article data-category="analysis">
+          <a class="preview" href="previews/scholarship.png" aria-label="Enlarge SSC scholarships chart">
+            <img src="previews/scholarship.png" alt="Scholarships by group and gender" loading="lazy" width="480" height="254">
+          </a>
+          <div class="details">
+            <p class="stack">Jupyter · Plotly · pypdf</p>
+            <h3>SSC scholarships</h3>
+            <p>Extract 2022 Dinajpur board results from a PDF and compare subject groups and schools.</p>
+            <div class="links">
+              <a href="https://github.com/Mazhar004/python-data-visualization/tree/main/SSCScholarship">Source &amp; guide <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article data-category="analysis">
+          <a class="preview" href="previews/wordcloud.png" aria-label="Enlarge COVID-19 in Matplotlib chart">
+            <img src="previews/wordcloud.png" alt="Word cloud weighted by COVID-19 deaths" loading="lazy" width="480" height="254">
+          </a>
+          <div class="details">
+            <p class="stack">Jupyter · Matplotlib · WordCloud</p>
+            <h3>COVID-19 in Matplotlib</h3>
+            <p>Turn country-level counts into word clouds, time series and ranked bar charts.</p>
+            <div class="links">
+              <a href="https://github.com/Mazhar004/python-data-visualization/tree/main/CoronaAffectedCountry/MatPlot">Source &amp; guide <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article data-category="analysis">
+          <a class="preview" href="previews/ranking.png" aria-label="Enlarge COVID-19 in Plotly chart">
+            <img src="previews/ranking.png" alt="Illustrative ranking of ten countries by reported deaths" loading="lazy" width="480" height="254">
+          </a>
+          <div class="details">
+            <p class="stack">Jupyter · Plotly · pandas</p>
+            <h3>COVID-19 in Plotly</h3>
+            <p>Build interactive country comparisons and top-ten rankings from archived reports.</p>
+            <div class="links">
+              <a href="https://github.com/Mazhar004/python-data-visualization/tree/main/CoronaAffectedCountry/Plotly">Source &amp; guide <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article data-category="math">
+          <a class="preview" href="previews/shapes.png" aria-label="Enlarge Geometric shapes chart">
+            <img src="previews/shapes.png" alt="Crown drawn with repeated characters" loading="lazy" width="480" height="254">
+          </a>
+          <div class="details">
+            <p class="stack">Jupyter · Python · Matplotlib</p>
+            <h3>Geometric shapes</h3>
+            <p>Change a size parameter to draw triangles, circles and a crown in the terminal or a plot.</p>
+            <div class="links">
+              <a href="https://github.com/Mazhar004/python-data-visualization/tree/main/GeometricShape">Source &amp; guide <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article data-category="utility">
+          <a class="preview" href="previews/progress.png" aria-label="Enlarge Terminal progress bar chart">
+            <img src="previews/progress.png" alt="Example terminal progress bar" loading="lazy" width="480" height="254">
+          </a>
+          <div class="details">
+            <p class="stack">Jupyter · Python · CLI</p>
+            <h3>Terminal progress bar</h3>
+            <p>Follow a Python function as it converts a value and a maximum into a percentage bar.</p>
+            <div class="links">
+              <a href="https://github.com/Mazhar004/python-data-visualization/tree/main/ProgressBar">Source &amp; guide <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="wrap" id="setup">
+      <h2>Run locally</h2>
+      <p>With Docker Compose installed, start all three dashboards from the repository root.</p>
+      <pre><code>docker compose up -d --build call-log-analysis covid-data-analysis bank-deposit-analysis</code></pre>
+      <p>Open ports 8501, 8502 and 8503 on localhost for calls, COVID-19 and bank rates. See the <a href="https://github.com/Mazhar004/python-data-visualization#readme">setup guide</a> for Python, Jupyter and shutdown instructions.</p>
+    </section>
+  </main>
+  <footer class="wrap"><a href="https://github.com/Mazhar004">Mazhar on GitHub ↗</a><a href="#title">Back to top ↑</a></footer>
+  <dialog aria-labelledby="preview-title">
+    <div class="figure-head"><h2 id="preview-title"></h2><button type="button" autofocus>Close ×</button></div>
+    <img alt="">
+  </dialog>
+</body>
+</html>

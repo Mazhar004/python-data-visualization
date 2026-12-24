@@ -1,0 +1,41 @@
+x-sandbox: &sandbox
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+
+x-dashboard: &dashboard
+  <<: *sandbox
+  build:
+    context: .
+    target: dashboards
+  read_only: true
+  tmpfs:
+    - /tmp
+    - /home/analyst:uid=10001,gid=10001
+
+services:
+  call-log-analysis:
+    <<: *dashboard
+    ports: ["127.0.0.1:8501:8501"]
+
+  covid-data-analysis:
+    <<: *dashboard
+    ports: ["127.0.0.1:8502:8501"]
+    command: ["streamlit", "run", "Streamlit/CovidDataAnalysis/app.py"]
+
+  bank-deposit-analysis:
+    <<: *dashboard
+    ports: ["127.0.0.1:8503:8501"]
+    command: ["streamlit", "run", "Streamlit/BangladeshBankDeposit/app.py"]
+
+  jupyter:
+    <<: *sandbox
+    build:
+      context: .
+      target: notebooks
+    ports: ["127.0.0.1:8888:8888"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8888/login', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3

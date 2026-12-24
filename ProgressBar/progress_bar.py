@@ -1,37 +1,34 @@
+"""Animate a percentage in the terminal or Jupyter."""
+
 from time import sleep
 
 
-def progress_bar(value, maximum):
-    '''
-        def progress_bar(value, maximum):
-            Will print progress bar for data loading status rescaling in percentage.
-            
-            value   = Value that will be loaded
-            maximum = Maximum value for scaling 
-            
-            Example:
-                Such as 40 out of 200
-                
-                value   = 40
-                maximum = 200
-            
-    '''
-    value = int((value/maximum)*100)
-    for i in range(1, value+1):
-        sleep(.3)
-        rightbar, leftbar, inchar, emptychar, width = "▌", " ▌", "█", '▬', 100
-        fill_val = inchar*i
-        empty_val = emptychar*(width-i)
-        status = str(int((i/width)*100))
-        if i == value:
-            status += "%  Loaded"
-        else:
-            status += "% Loading"
-        print(rightbar+fill_val+empty_val+leftbar+status, end="\r")
-    print("\n")
+def progress_bar(value: int, maximum: int) -> None:
+    """Draw at most 100 steps, including a visible bar for zero progress."""
+    if maximum <= 0 or not 0 <= value <= maximum:
+        raise ValueError(
+            "Use a positive maximum and a value between 0 and the maximum."
+        )
+
+    percentage = value * 100 // maximum
+    for step in range(percentage + 1):
+        if step:
+            sleep(0.3)
+        bar = "█" * step + "▬" * (100 - step)
+        status = "Loaded" if step == percentage else "Loading"
+        print(f"▌{bar}▌ {step}% {status} ", end="\r", flush=True)
+    print()
 
 
-if __name__ == '__main__':
-    value, maximum = map(int, input("Input value & maximum = ").split(' '))
-    print("\n")
-    progress_bar(value, maximum)
+def main() -> None:
+    try:
+        value, maximum = map(int, input("Input value & maximum = ").split())
+        progress_bar(value, maximum)
+    except ValueError as error:
+        raise SystemExit(
+            f"Enter two whole numbers, for example 40 200. {error}"
+        ) from error
+
+
+if __name__ == "__main__":
+    main()

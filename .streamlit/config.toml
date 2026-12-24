@@ -1,0 +1,20 @@
+[browser]
+gatherUsageStats = false
+
+[client]
+showErrorDetails = "none"
+toolbarMode = "minimal"
+
+[theme.light]
+primaryColor = "#1561ad"
+linkColor = "#144c89"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#edf3fa"
+textColor = "#14243a"
+
+[theme.dark]
+primaryColor = "#087e70"
+linkColor = "#95c9ff"
+backgroundColor = "#091220"
+secondaryBackgroundColor = "#15253b"
+textColor = "#f0f5ff"

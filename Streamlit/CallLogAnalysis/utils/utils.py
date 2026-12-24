@@ -1,41 +1,42 @@
-def cal_total_min(df):
-    total_min = df.Duration.sum().total_seconds() // 60
-    return total_min
+"""Aggregations for the filtered call log."""
+
+import pandas as pd
+
+from utils.figconfig import Ranking
 
 
-def average_total_sec(df):
-    avg_sec = df.Duration.mean().total_seconds()
-    return int(avg_sec)
+def rank_contacts(calls: pd.DataFrame, ranking: Ranking, limit: int) -> pd.DataFrame:
+    """Rank contacts before splitting them so both directions stay together."""
+    matching = calls.loc[calls["Status"] == ranking.status]
+    keys = ["Name", "Direction"] if ranking.by_direction else ["Name"]
+
+    def aggregate(columns: list[str]) -> pd.Series:
+        grouped = matching.groupby(columns)["Seconds"]
+        if ranking.unit == "Minutes":
+            return grouped.sum() / 60
+        if ranking.unit == "Seconds":
+            return grouped.mean()
+        return grouped.size()
+
+    # The overall mean weights each call equally, even with unequal direction counts.
+    order = aggregate(["Name"]).nlargest(limit).index
+    values = aggregate(keys).rename(ranking.unit).reset_index()
+    values = values[values["Name"].isin(order)]
+    return values.sort_values("Name", key=lambda names: names.map(order.get_loc))
 
 
-def frequency_count(df):
-    count_val = df.Duration.count()
-    return count_val
-
-
-def hour_format(x):
-    flag = 'AM'
-
-    if x == 0:
-        return f'12 {flag}'
-
-    if x > 11:
-        flag = 'PM'
-
-    if x > 12:
-        x = x % 12
-
-    return f'{x} {flag}'
-
-
-def individual_count(person_df, field, col_name='Frequency'):
-    temp_df = person_df[field].value_counts().to_frame(name=col_name)
-    temp_df.index.name = 'Field'
-    return temp_df
-
-
-def individual_group(person_df, func, index, col_name='Frequency'):
-    temp_df = person_df.groupby('Direction').apply(func).to_frame(col_name)
-    temp_df = temp_df.rename(index=index)
-    temp_df.index.name = 'Field'
-    return temp_df
+def direction_summary(calls: pd.DataFrame) -> pd.DataFrame:
+    """Keep call counts separate from total and average answered duration."""
+    answered = calls.loc[calls["Status"] == "Answered"].groupby("Direction")["Seconds"]
+    return (
+        pd.DataFrame(
+            {
+                "Calls": calls.groupby("Direction").size(),
+                "Answered": answered.size(),
+                "Talk time (min)": answered.sum() / 60,
+                "Average (sec)": answered.mean(),
+            }
+        )
+        .fillna({"Answered": 0, "Talk time (min)": 0})
+        .round(2)
+    )
