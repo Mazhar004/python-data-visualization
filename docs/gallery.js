@@ -39,6 +39,7 @@ function draw() {
 shape.addEventListener("change", draw);
 frequency.addEventListener("input", draw);
 byId("reset").addEventListener("click", () => {
+  if (byId("curve-view").hidden) return;
   shape.selectedIndex = 0;
   frequency.value = frequency.defaultValue;
   draw();

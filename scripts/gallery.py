@@ -14,6 +14,7 @@ IMAGES = {
     "scholarship": "SSCScholarship/images/total.png",
     "kuet": "KuetStudentGenderRatio/images/Percentage of Boys & Girls Department wise in KUET (27 October 2019).png",
     "art": "Matplot2D3D/images/Normal Distribution.png",
+    "rose": "Matplot2D3D/images/rose.png",
     "shapes": "GeometricShape/images/Crown.png",
     "progress": "ProgressBar/images/progress bar.png",
 }
@@ -22,8 +23,10 @@ IMAGES = {
 def chart(name, title, series, colors, ceiling, start, end, bars=False):
     """Render the three dashboard thumbnails as lightweight, labeled SVGs."""
     svg = [
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 254" '
-        'font-family="system-ui, sans-serif" font-size="13" fill="#a3b2ca">',
+        (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 254" '
+            'font-family="system-ui, sans-serif" font-size="13" fill="#a3b2ca">'
+        ),
         f"<title>{title}</title>",
         '<rect width="480" height="254" fill="#101c30"/>',
         f'<text x="26" y="34" font-size="16" fill="#edf4ff">{title}</text>',

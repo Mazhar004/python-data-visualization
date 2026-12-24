@@ -62,9 +62,45 @@ h1 { margin-block: 1rem 1.3rem; font-size: clamp(3rem, 5.5vw, 4.95rem); line-hei
 figure, article, dialog { border: 1px solid var(--rule); border-radius: 16px; overflow: hidden; }
 figure { background: #0c182a; padding: 1rem 1.25rem; }
 .figure-head, .section-head, footer { justify-content: space-between; gap: 1rem; }
-figcaption { font-weight: 630; }
 .figure-head button { color: var(--muted); font-size: .9rem; min-height: 32px; }
 .figure-head button:hover { color: var(--ink); }
+#explorers { display: flex; gap: .3rem; }
+#explorers button { border-radius: 7px; padding: .35rem .7rem; font-weight: 600; }
+#explorers [aria-pressed="true"] { color: var(--accent); background: #123538; }
+#playground { scroll-margin-block: 2rem; }
+.rose-stage { position: relative; margin-top: .6rem; }
+#flower {
+  width: 100%;
+  height: auto;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+  background: radial-gradient(ellipse closest-side, #331d35, transparent);
+}
+#flower:active { cursor: grabbing; }
+.camera {
+  position: absolute;
+  inset: .2rem 0 auto auto;
+  display: grid;
+  gap: .4rem;
+}
+.camera button {
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+  line-height: 1;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  width: 2.2rem;
+  height: 2.2rem;
+}
+.camera button:disabled { color: var(--muted); opacity: .55; cursor: default; }
+#rose-help { color: var(--muted); font-size: .82rem; text-align: center; margin-block: .35rem 1rem; }
+#opening { min-width: 4ch; }
+.rose-preview { border-bottom: 1px solid var(--rule); background: var(--panel); }
+.rose-preview :is(canvas, img) { display: block; width: 100%; height: auto; aspect-ratio: 480 / 254; object-fit: contain; }
+.rose-preview:hover { background: #19263b; }
 #plot { display: block; width: 100%; margin: .65rem 0 1rem; }
 .controls { gap: 1rem; font-size: .86rem; }
 .controls select { background: var(--panel); padding: .45rem; }
