@@ -1,62 +1,37 @@
-# Matplotlib 2D and 3D Plots
+# Mathematical art with Python
 
-A collection of mathematical visualizations built with matplotlib, demonstrating 2D parametric curves, 3D scatter plots, and polar coordinate patterns.
+These five notebooks use NumPy to generate coordinates, Plotly to explore a surface in 3D and Matplotlib to draw curves and scatter plots.
 
-## Features
+## 3D rose
 
-- **Heart Shape** -- parametric heart curve rendered with alternating red and indigo layered lines
-- **Normal Distribution (3D)** -- 3D scatter plot of a bivariate normal distribution using randomly generated data
-- **Prime Number Pattern** -- polar coordinate plot comparing the visual pattern of all integers against prime numbers only
-- **Random Sine Curves** -- overlapping sine waves with randomized amplitudes and color cycling
+[Try the rose in the gallery](https://mazhar004.github.io/python-data-visualization/#playground) · [Open the notebook](Rose%20in%203D.ipynb) · [Original static preview](images/rose.png)
 
-## Sample Output
+[![The gallery shows a crimson 3D rose at 1.0× bloom, with controls for color, zoom and camera angle.](images/rose-interactive.png)](https://mazhar004.github.io/python-data-visualization/#playground)
 
-![Heart](images/Heart.png)
+A single sheet winds around the center. A repeating curve shapes its edge into petals. The **Bloom** control changes the tilt along the spiral, opening or closing the flower without changing the number of turns.
 
-![Normal Distribution](images/Normal%20Distribution.png)
+1. Start at **0.5×**, select **Top view**, then move the slider toward **1.1×**. At **1.0×** the surface uses the original rose parameters.
+2. Choose **Crimson**, **Blush** or **Gold**. Drag the flower to see where the petals overlap.
+3. In the notebook, scroll to zoom and use the camera icon to download a PNG. **Reset view** restores the viewing angle without changing the palette or bloom.
+4. To experiment with the geometry, change `petals_per_turn` in `rose_surface` and rerun the remaining cells.
 
-![Prime Number Pattern](images/Prime%20Number%20Pattern.png)
+The gallery also supports arrow keys for rotation, plus and minus buttons for zoom, and **Reset** to restore all settings. Its canvas renderer works without a running Python server once the page has loaded.
 
-![Random Sine](images/Random%20Sine.png)
+## Run the notebooks
 
-## Tech Stack
+From the repository root, follow the [Python setup](../README.md#python-setup) to install the full environment. Start Jupyter with the environment activated.
 
-- **Python 3**
-- **numpy** -- mathematical functions and data generation
-- **matplotlib** -- 2D and 3D plotting (including `mpl_toolkits.mplot3d`)
-
-## How to Run
-
-1. From the repository root, activate your [Python environment](../README.md#python-setup) and install the pinned dependencies.
-
-   ```bash
-   python security/install.py
-   cd Matplot2D3D
-   ```
-
-2. Open any of the notebooks:
-
-   ```bash
-   jupyter notebook "Heart.ipynb"
-   jupyter notebook "Normal distribution in 3d.ipynb"
-   jupyter notebook "Prime Shape.ipynb"
-   jupyter notebook "Random Sine Curve.ipynb"
-   ```
-
-3. Run all cells to generate the visualizations.
-
-## Project Structure
-
+```sh
+jupyter notebook --KernelManager.transport_encryption=required "Matplot2D3D/Rose in 3D.ipynb"
 ```
-Matplot2D3D/
-  Heart.ipynb                      # Parametric heart curve
-  Normal distribution in 3d.ipynb  # 3D normal distribution scatter
-  Prime Shape.ipynb                # Prime vs all-number polar patterns
-  Random Sine Curve.ipynb          # Layered random sine waves
-  README.md
-  images/
-    Heart.png
-    Normal Distribution.png
-    Prime Number Pattern.png
-    Random Sine.png
-```
+
+Run the cells in order. The interactive Plotly surface appears below the final cell. GitHub's notebook preview shows the source. Use the [local gallery](../README.md#preview-the-gallery) for a browser-only version.
+
+## More examples
+
+| Notebook | What to look for | Preview |
+| --- | --- | --- |
+| [Heart](Heart.ipynb) | Alternating red and indigo layers trace a parametric heart. | ![Heart curve](images/Heart.png) |
+| [Normal distribution](Normal%20distribution%20in%203d.ipynb) | A 3D scatter plot shows the density of a bivariate normal distribution. | ![Scatter plot](images/Normal%20Distribution.png) |
+| [Prime shape](Prime%20Shape.ipynb) | Compare the polar patterns of all integers and primes. | ![Prime pattern](images/Prime%20Number%20Pattern.png) |
+| [Random sine curves](Random%20Sine%20Curve.ipynb) | Random amplitudes and cycling colors create overlapping waves. | ![Sine waves](images/Random%20Sine.png) |

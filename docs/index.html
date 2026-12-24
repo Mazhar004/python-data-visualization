@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="Explore three interactive Streamlit dashboards and seven Python projects with Plotly, Matplotlib and Jupyter.">
+  <meta name="description" content="Turn a 3D rose, draw curves and explore three Streamlit dashboards and eight Python projects with Plotly, Matplotlib and Jupyter.">
   <title>Python Data Visualization · PyViz Portfolio</title>
   <link rel="icon" href="icon.svg">
   <link rel="stylesheet" href="gallery.css">
   <script defer src="gallery.js"></script>
+  <script defer src="rose.js"></script>
 </head>
 <body>
   <a class="skip" href="#projects">Skip to projects</a>
@@ -31,44 +32,76 @@
       <div>
         <p class="eyebrow">Mazhar’s portfolio</p>
         <h1 id="title">Python data<br><span>visualization</span></h1>
-        <p class="intro">Explore historical data, compare call patterns and draw mathematical curves with Python.</p>
+        <p class="intro">Open a rose petal by petal, draw mathematical curves and explore real datasets with Python.</p>
         <a class="cta" href="#projects">Browse projects <span aria-hidden="true">↓</span></a>
       </div>
-      <figure id="playground" hidden>
+      <figure id="playground" aria-label="Interactive mathematical art" hidden>
         <div class="figure-head">
-          <figcaption>Curve explorer</figcaption>
+          <div id="explorers" role="group" aria-label="Choose a visualization">
+            <button id="open-rose" aria-pressed="false" aria-controls="rose" hidden>3D rose</button>
+            <button id="open-curves" aria-pressed="true" aria-controls="curve-view">2D curves</button>
+          </div>
           <button type="button" id="reset">Reset <span aria-hidden="true">↺</span></button>
         </div>
-        <svg id="plot" role="img" aria-labelledby="curve-title" viewBox="0 0 560 264">
-          <title id="curve-title">A family of sine curves</title>
-          <defs>
-            <pattern id="grid" width="40" height="33" patternUnits="userSpaceOnUse">
-              <path d="M40 0H0V33" fill="none" stroke="#233349"/>
-            </pattern>
-            <linearGradient id="spectrum">
-              <stop stop-color="#53eed0"/>
-              <stop offset=".5" stop-color="#669fff"/>
-              <stop offset="1" stop-color="#c59bff"/>
-            </linearGradient>
-          </defs>
-          <rect width="560" height="264" fill="url(#grid)"/>
-          <g id="curves" fill="none" stroke="url(#spectrum)" stroke-width="1.35"></g>
-        </svg>
-        <div class="controls">
-          <select id="shape" aria-label="Curve family">
-            <option value="sine">Sine waves</option>
-            <option value="orbit">Orbits</option>
-            <option value="rose">Rose curves</option>
-          </select>
-          <label for="frequency">Frequency</label>
-          <input id="frequency" type="range" min="1" max="8" step="1" value="3">
-          <output for="frequency" id="value">3</output>
+        <div id="rose" hidden>
+          <div class="rose-stage">
+            <canvas id="flower" width="1120" height="636" tabindex="0" role="img"
+                    aria-label="A three-dimensional rose" aria-describedby="rose-help"></canvas>
+            <div class="camera" role="group" aria-label="Camera">
+              <button id="closer" aria-label="Zoom in" title="Zoom in">+</button>
+              <button id="farther" aria-label="Zoom out" title="Zoom out">−</button>
+              <button id="overhead" aria-label="Top view" title="Top view">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="2"/>
+                  <path d="M10 0v5m0 10v5M0 10h5m10 0h5"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <p id="rose-help">Drag or use the arrow keys to rotate</p>
+          <div class="controls">
+            <select id="palette" aria-label="Petal color">
+              <option>Crimson</option>
+              <option>Blush</option>
+              <option>Gold</option>
+            </select>
+            <label for="bloom">Bloom</label>
+            <input id="bloom" type="range" min="0.5" max="1.1" step="0.1" value="1">
+            <output for="bloom" id="opening">1.0×</output>
+          </div>
+        </div>
+        <div id="curve-view">
+          <svg id="plot" role="img" aria-labelledby="curve-title" viewBox="0 0 560 264">
+            <title id="curve-title">A family of sine curves</title>
+            <defs>
+              <pattern id="grid" width="40" height="33" patternUnits="userSpaceOnUse">
+                <path d="M40 0H0V33" fill="none" stroke="#233349"/>
+              </pattern>
+              <linearGradient id="spectrum">
+                <stop stop-color="#53eed0"/>
+                <stop offset=".5" stop-color="#669fff"/>
+                <stop offset="1" stop-color="#c59bff"/>
+              </linearGradient>
+            </defs>
+            <rect width="560" height="264" fill="url(#grid)"/>
+            <g id="curves" fill="none" stroke="url(#spectrum)" stroke-width="1.35"></g>
+          </svg>
+          <div class="controls">
+            <select id="shape" aria-label="Curve family">
+              <option value="sine">Sine waves</option>
+              <option value="orbit">Orbits</option>
+              <option value="rose">Rose curves</option>
+            </select>
+            <label for="frequency">Frequency</label>
+            <input id="frequency" type="range" min="1" max="8" step="1" value="3">
+            <output for="frequency" id="value">3</output>
+          </div>
         </div>
       </figure>
     </section>
     <section class="wrap" id="projects" aria-labelledby="projects-title">
       <div class="section-head">
-        <h2 id="projects-title">Projects <span id="count" role="status">10</span></h2>
+        <h2 id="projects-title">Projects <span id="count" role="status">11</span></h2>
         <label class="search" hidden>
           <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/>
@@ -124,6 +157,21 @@
             <div class="links">
               <a href="https://bdbankanalysis.streamlit.app/">Open demo <span aria-hidden="true">↗</span></a>
               <a href="https://github.com/Mazhar004/python-data-visualization/tree/main/Streamlit/BangladeshBankDeposit">Source &amp; guide <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+        </article>
+        <article data-category="math">
+          <a class="rose-preview" href="previews/rose.png" aria-label="Explore the 3D rose">
+            <img src="previews/rose.png" alt="A crimson rose formed by a spiral of petals" loading="lazy" width="480" height="254">
+            <canvas id="rose-thumbnail" width="640" height="340" hidden aria-hidden="true"></canvas>
+          </a>
+          <div class="details">
+            <p class="stack">Jupyter · Plotly · NumPy</p>
+            <h3>3D rose</h3>
+            <p>Rotate a single curved surface and change the bloom to see how it folds into petals.</p>
+            <div class="links">
+              <a id="try-rose" href="previews/rose.png">View rose <span aria-hidden="true">↗</span></a>
+              <a href="https://github.com/Mazhar004/python-data-visualization/blob/main/Matplot2D3D/Rose%20in%203D.ipynb">Notebook <span aria-hidden="true">↗</span></a>
             </div>
           </div>
         </article>

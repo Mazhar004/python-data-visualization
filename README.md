@@ -1,8 +1,10 @@
 # Python Data Visualization
 
-Explore **three Streamlit dashboards and 16 Jupyter notebooks** with Plotly, Matplotlib and pandas. The projects use local datasets, so you can explore them without calling external data services.
+Explore **three Streamlit dashboards and 17 Jupyter notebooks** with Plotly, Matplotlib and pandas. The projects use local datasets, so you can explore them without calling external data services.
 
 [Project gallery](https://mazhar004.github.io/python-data-visualization/) · [Dashboard guide](Streamlit/) · [Security and updates](SECURITY.md)
+
+Try the [interactive 3D rose](https://mazhar004.github.io/python-data-visualization/#playground) in the gallery. Rotate the flower, switch to a top view and move **Bloom** from 0.5× to 1.1× to see the petals open. The [Plotly notebook](Matplot2D3D/Rose%20in%203D.ipynb) shows how a single surface creates the flower.
 
 ## Pick a dashboard
 
@@ -67,6 +69,7 @@ Run `jupyter notebook --KernelManager.transport_encryption=required` from the re
 | [COVID-19 with Plotly](CoronaAffectedCountry/Plotly/) | Interactive rankings and historical time series |
 | [SSC scholarships](SSCScholarship/) | Extract 2022 Dinajpur school results from a PDF using pypdf |
 | [KUET enrollment](KuetStudentGenderRatio/) | Compare 15 departments using the 2019 enrollment snapshot |
+| [3D rose](Matplot2D3D/#3d-rose) | Change the bloom, petal color and camera angle, then export a PNG |
 | [Mathematical art](Matplot2D3D/) | Heart curves, prime numbers, 3D distributions and sine waves |
 | [Geometric shapes](GeometricShape/) | Draw shapes as text and plots |
 | [Progress bar](ProgressBar/) | Animate a percentage in Jupyter or the terminal |
@@ -75,13 +78,13 @@ Run `jupyter notebook --KernelManager.transport_encryption=required` from the re
 
 ## Preview the gallery
 
-Run `make gallery` or use Python alone. The preview generator uses the standard library to build three charts from the CSVs and copy seven example images into `docs/previews/`.
+Run `make gallery` or use Python alone. The preview generator uses the standard library to build three charts from the CSVs and copy eight example images into `docs/previews/`.
 
 ```sh
 python3 scripts/gallery.py
 python3 -m http.server 8095 --bind 127.0.0.1 --directory docs
 ```
 
-Open [the local gallery](http://127.0.0.1:8095/). Adjust the curve family and frequency, combine category filters with search, and select a chart to enlarge it. The address records the filters for sharing. Press Escape to close a preview.
+Open [the local gallery](http://127.0.0.1:8095/). Drag the rose or focus it and use the arrow keys. Choose **2D curves** to adjust the curve family and frequency. Both explorers run entirely in the browser. Combine category filters with search and share the resulting address. Select a chart to enlarge it and press Escape to close the preview.
 
 The [Pages workflow](.github/workflows/pages.yml) generates the same assets on pushes to `main` and publishes only `docs/`. Enable GitHub Actions as the Pages source when deploying a fork. The hosted gallery updates after deployment.

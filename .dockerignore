@@ -15,6 +15,7 @@
 !KuetStudentGenderRatio/*.ipynb
 !KuetStudentGenderRatio/data/Last Updated.csv
 !Matplot2D3D/*.ipynb
+!Matplot2D3D/images/rose.png
 !ProgressBar/*.ipynb
 !ProgressBar/progress_bar.py
 !SSCScholarship/*.ipynb
