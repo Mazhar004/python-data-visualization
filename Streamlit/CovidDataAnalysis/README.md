@@ -9,7 +9,7 @@ The dashboard reads a [local CSV](../../CoronaAffectedCountry/Plotly/data/full_s
 From the repository root, activate your [Python environment](../../README.md#python-setup) and run the following commands.
 
 ```sh
-python -m pip install --require-hashes -r Streamlit/CovidDataAnalysis/requirements.txt
+python security/install.py --dashboards
 python -m streamlit run Streamlit/CovidDataAnalysis/app.py --server.address=127.0.0.1 --server.port=8502
 ```
 

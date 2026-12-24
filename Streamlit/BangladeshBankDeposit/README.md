@@ -6,10 +6,10 @@ Compare historical annual deposit rates at **60 banks** from **January 2013 thro
 
 ## Run locally
 
-From the repository root, activate your [Python environment](../../README.md) and run the following commands.
+From the repository root, activate your [Python environment](../../README.md#python-setup) and run the following commands.
 
 ```bash
-python -m pip install --require-hashes -r Streamlit/BangladeshBankDeposit/requirements.txt
+python security/install.py --dashboards
 python -m streamlit run Streamlit/BangladeshBankDeposit/app.py --server.address=127.0.0.1 --server.port=8503
 ```
 

@@ -8,20 +8,20 @@ The three dashboards run independently on bundled CSV files. Each opens with a p
 | [COVID-19 reports](CovidDataAnalysis/) | 201 reporting locations, January 2020 to March 2023 | [8502](http://127.0.0.1:8502/) | [visualcovid](https://visualcovid.streamlit.app/) |
 | [Bangladesh deposit rates](BangladeshBankDeposit/) | 60 banks, January 2013 to June 2023 | [8503](http://127.0.0.1:8503/) | [bdbankanalysis](https://bdbankanalysis.streamlit.app/) |
 
-Hosted demos may be asleep or run a different revision.
+Hosted demos may be asleep or run a different revision. Use Docker or the installer below for a build that includes the [Pillow security fix](../SECURITY.md#pillow-security-backport).
 
 ## Launch without Docker
 
 From the repository root, [create a virtual environment](../README.md#python-setup). Install the shared dependencies once and run each app in a separate terminal with the environment activated.
 
 ```sh
-python -m pip install --require-hashes -r Streamlit/requirements.txt
+python security/install.py --dashboards
 python -m streamlit run Streamlit/CallLogAnalysis/app.py --server.address=127.0.0.1 --server.port=8501
 python -m streamlit run Streamlit/CovidDataAnalysis/app.py --server.address=127.0.0.1 --server.port=8502
 python -m streamlit run Streamlit/BangladeshBankDeposit/app.py --server.address=127.0.0.1 --server.port=8503
 ```
 
-Press Ctrl+C in each terminal to stop the servers. The per-app requirements files point to the shared lock. Deploy from the full repository so relative paths to dependencies and data resolve correctly.
+Press Ctrl+C in each terminal to stop the servers. The per-app requirements files point to the shared lock. A host that only installs those files will get the original Pillow release. Use the Docker image or run the installer as part of the deployment build.
 
 ## Launch with Docker
 

@@ -31,10 +31,10 @@ The notebook compares enrollment across 15 departments at Khulna University of E
 
 ## How to Run
 
-1. From the repository root, activate your Python environment and install the pinned dependencies.
+1. From the repository root, activate your [Python environment](../README.md#python-setup) and install the pinned dependencies.
 
    ```bash
-   python -m pip install --require-hashes -r requirements.txt
+   python security/install.py
    cd KuetStudentGenderRatio
    ```
 

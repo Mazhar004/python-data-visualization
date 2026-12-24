@@ -6,10 +6,10 @@ Compare incoming and outgoing calls, explore a contact’s history, or see when 
 
 ## Run locally
 
-From the repository root, activate your [Python environment](../../README.md) and run the following commands.
+From the repository root, activate your [Python environment](../../README.md#python-setup) and run the following commands.
 
 ```sh
-python -m pip install --require-hashes -r Streamlit/CallLogAnalysis/requirements.txt
+python security/install.py --dashboards
 python -m streamlit run Streamlit/CallLogAnalysis/app.py --server.address=127.0.0.1 --server.port=8501
 ```
 

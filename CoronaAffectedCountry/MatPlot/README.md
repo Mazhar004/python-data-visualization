@@ -55,10 +55,10 @@ The dataset includes daily cumulative counts of confirmed cases, recoveries, and
 
 ## How to Run
 
-1. **Install dependencies** in your activated environment from the repository root.
+1. **Install dependencies** in your [activated environment](../../README.md#python-setup) from the repository root.
 
    ```bash
-   python -m pip install --require-hashes -r requirements.txt
+   python security/install.py
    ```
 
 2. **Launch Jupyter**

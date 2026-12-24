@@ -1,0 +1,2 @@
+# Official source release. This hash also appears in both Python locks.
+pillow==13.0.0 --hash=sha256:cdcd1ba258178f7356d74170c9a81ba4eab6a5d55748bc402a5a2a6fe6be3510

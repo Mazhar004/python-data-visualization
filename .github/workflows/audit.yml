@@ -25,5 +25,11 @@ jobs:
         with:
           python-version: "3.13"
       - run: python -m pip install pip-audit==2.10.1
+      - name: Build the verified Pillow backport
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends g++ patch libjpeg-dev libfreetype6-dev zlib1g-dev
+          python -m venv .venv
+          .venv/bin/python security/install.py --pillow-only
       - name: Check pinned packages against PyPI advisories
         run: make audit

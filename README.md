@@ -16,7 +16,7 @@ Each app opens with a chart. Change the controls to update the data, inspect exa
 
 ## Docker setup
 
-From the repository root with Docker Compose installed, run the following command to build and start the dashboards.
+Docker Compose is the simplest way to get the [Pillow security fix](SECURITY.md#pillow-security-backport), including on Windows. The first build compiles Pillow from verified source. Run this command from the repository root to build and start the dashboards.
 
 ```sh
 docker compose up -d --build call-log-analysis covid-data-analysis bank-deposit-analysis
@@ -37,16 +37,19 @@ Use `docker compose down` to stop and remove the containers. With Make installed
 
 ## Python setup
 
-Use Python 3.13 for the same version as the Docker images. The dependency locks target Python 3.12 and newer. Run these commands from the repository root.
+Use Python 3.13 to match Docker. The dependency locks target Python 3.12 and newer. The installer builds a patched Pillow wheel, installs the locked packages and checks the result. **Installing the requirements files alone skips the fix.**
+
+For a native build, install Python headers and venv support, a C/C++ compiler, `patch`, and the JPEG, zlib and FreeType development libraries. On Debian or Ubuntu, the native build packages include `g++ patch libjpeg-dev zlib1g-dev libfreetype6-dev`. On macOS, use Xcode Command Line Tools and install `jpeg-turbo` and `freetype` with Homebrew. See [Pillow's build guide](https://pillow.readthedocs.io/en/stable/installation/building-from-source.html) for platform details.
+
+Run these commands from the repository root.
 
 ```sh
 python3.13 -m venv .venv
 source .venv/bin/activate
-python -m pip install --require-hashes -r requirements.txt
-python -m pip check
+python security/install.py
 ```
 
-On Windows PowerShell, create the environment with `py -3.13 -m venv .venv` and activate it with `.\.venv\Scripts\Activate.ps1`. For just the dashboards, install [Streamlit/requirements.txt](Streamlit/requirements.txt) in place of the root lock.
+For the dashboards alone, use `python security/install.py --dashboards` in the activated environment. If you already have a checkout, rerun the installer or rebuild the Docker images to pick up the patch.
 
 To start an app, use its path and port from the [dashboard guide](Streamlit/). For example, run the following command to open the call log.
 

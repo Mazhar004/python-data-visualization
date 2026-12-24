@@ -20,3 +20,8 @@
 !SSCScholarship/*.ipynb
 !SSCScholarship/data/ssc-briti-din.pdf
 !.streamlit/config.toml
+!security/build.txt
+!security/build_pillow.py
+!security/verify_pillow.py
+!security/CVE-2026-137940.patch
+!security/source.txt

@@ -51,10 +51,10 @@ The snapshot runs from 22 January 2020 to 9 March 2023. Recovery reporting ends 
 
 ## How to Run
 
-1. **Install dependencies** in your activated environment from the repository root.
+1. **Install dependencies** in your [activated environment](../../README.md#python-setup) from the repository root.
 
    ```bash
-   python -m pip install --require-hashes -r requirements.txt
+   python security/install.py
    ```
 
 2. **Launch Jupyter Notebook**
